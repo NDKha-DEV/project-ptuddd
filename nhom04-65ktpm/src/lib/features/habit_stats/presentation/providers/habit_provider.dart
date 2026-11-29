@@ -192,13 +192,12 @@ class HabitProvider extends ChangeNotifier {
         Duration(days: today.weekday - 1),
       );
 
-      // Chỉ lấy phiên học đã hoàn thành và không nằm trong tương lai.
       final completedSessions = sessions.where((session) {
         return session.isCompleted &&
             !session.startedAt.isAfter(now);
       }).toList();
 
-      // COMMIT 8: STUDY TIME TODAY
+      // STUDY TIME TODAY
 
       _studiedMinutesToday = completedSessions
           .where((session) {
@@ -238,17 +237,15 @@ class HabitProvider extends ChangeNotifier {
         );
       }).toSet();
 
-      // CURRENT STREAK
+      // COMMIT 10: CURRENT STREAK
 
       _currentStreak = 0;
 
-      var checkDate = today;
+      final hasStudiedToday = studyDays.contains(today);
 
-      if (!studyDays.contains(checkDate)) {
-        checkDate = today.subtract(
-          const Duration(days: 1),
-        );
-      }
+      var checkDate = hasStudiedToday
+          ? today
+          : today.subtract(const Duration(days: 1));
 
       while (studyDays.contains(checkDate)) {
         _currentStreak++;
