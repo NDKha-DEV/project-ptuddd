@@ -11,9 +11,7 @@ class HabitRepository {
   static const String _sessionsKey = 'm5_study_sessions';
   static const String _timerStateKey = 'm5_study_timer_state';
 
-  // ==============================
   // HABITS
-  // ==============================
 
   Future<List<HabitModel>> getHabits() async {
     final prefs = await SharedPreferences.getInstance();
@@ -21,13 +19,17 @@ class HabitRepository {
 
     if (data == null) return [];
 
-    final List<dynamic> decoded = jsonDecode(data);
+    try {
+      final List<dynamic> decoded = jsonDecode(data);
 
-    return decoded
-        .map((item) => HabitModel.fromMap(
-              Map<String, dynamic>.from(item),
-            ))
-        .toList();
+      return decoded
+          .map((item) => HabitModel.fromMap(
+                Map<String, dynamic>.from(item),
+              ))
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<void> saveHabit(HabitModel habit) async {
@@ -44,9 +46,7 @@ class HabitRepository {
     );
   }
 
-  // ==============================
   // STUDY SESSIONS
-  // ==============================
 
   Future<List<StudySessionModel>> getSessions() async {
     final prefs = await SharedPreferences.getInstance();
@@ -54,19 +54,27 @@ class HabitRepository {
 
     if (data == null) return [];
 
-    final List<dynamic> decoded = jsonDecode(data);
+    try {
+      final List<dynamic> decoded = jsonDecode(data);
 
-    return decoded
-        .map((item) => StudySessionModel.fromMap(
-              Map<String, dynamic>.from(item),
-            ))
-        .toList();
+      return decoded
+          .map((item) => StudySessionModel.fromMap(
+                Map<String, dynamic>.from(item),
+              ))
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<void> saveSession(StudySessionModel session) async {
     final sessions = await getSessions();
 
-    sessions.removeWhere((item) => item.id == session.id);
+    // Tránh lưu trùng phiên học.
+    if (sessions.any((item) => item.id == session.id)) {
+      return;
+    }
+
     sessions.add(session);
 
     final prefs = await SharedPreferences.getInstance();
@@ -77,9 +85,7 @@ class HabitRepository {
     );
   }
 
-  // ==============================
-  // STUDY TIMER STATE
-  // ==============================
+  // TIMER STATE
 
   Future<void> saveTimerState({
     required int selectedMinutes,
@@ -106,7 +112,6 @@ class HabitRepository {
 
   Future<Map<String, dynamic>?> getTimerState() async {
     final prefs = await SharedPreferences.getInstance();
-
     final data = prefs.getString(_timerStateKey);
 
     if (data == null) return null;
@@ -115,14 +120,14 @@ class HabitRepository {
       return Map<String, dynamic>.from(
         jsonDecode(data) as Map,
       );
-    } catch (error) {
+    } catch (_) {
+      await clearTimerState();
       return null;
     }
   }
 
   Future<void> clearTimerState() async {
     final prefs = await SharedPreferences.getInstance();
-
     await prefs.remove(_timerStateKey);
   }
 }
