@@ -28,13 +28,42 @@ class StudySessionModel {
   }
 
   factory StudySessionModel.fromMap(Map<String, dynamic> map) {
+    final rawDate = map['startedAt'];
+    final parsedDate = DateTime.tryParse(
+      rawDate?.toString() ?? '',
+    );
+
+    final rawDuration = map['durationMinutes'];
+
     return StudySessionModel(
-      id: map['id'] as String,
-      habitId: map['habitId'] as String? ?? '',
-      habitName: map['habitName'] as String? ?? '',
-      startedAt: DateTime.parse(map['startedAt'] as String),
-      durationMinutes: map['durationMinutes'] as int? ?? 0,
-      isCompleted: map['isCompleted'] as bool? ?? false,
+      id: map['id']?.toString() ?? '',
+      habitId: map['habitId']?.toString() ?? '',
+      habitName: map['habitName']?.toString() ?? '',
+      startedAt: parsedDate ?? DateTime.now(),
+      durationMinutes: rawDuration is num
+          ? rawDuration.toInt()
+          : int.tryParse(rawDuration?.toString() ?? '') ?? 0,
+      isCompleted: map['isCompleted'] == true ||
+          map['isCompleted'] == 1 ||
+          map['isCompleted'] == 'true',
+    );
+  }
+
+  StudySessionModel copyWith({
+    String? id,
+    String? habitId,
+    String? habitName,
+    DateTime? startedAt,
+    int? durationMinutes,
+    bool? isCompleted,
+  }) {
+    return StudySessionModel(
+      id: id ?? this.id,
+      habitId: habitId ?? this.habitId,
+      habitName: habitName ?? this.habitName,
+      startedAt: startedAt ?? this.startedAt,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
+      isCompleted: isCompleted ?? this.isCompleted,
     );
   }
 }

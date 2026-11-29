@@ -1,5 +1,4 @@
 
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,23 +10,23 @@ class HabitRepository {
   static const String _habitsKey = 'm5_habits';
   static const String _sessionsKey = 'm5_study_sessions';
   static const String _timerStateKey = 'm5_study_timer_state';
+  static const String _dailyGoalKey = 'm5_daily_study_goal';
 
+  // Hàng đợi ghi dữ liệu.
   Future<void> _writeQueue = Future<void>.value();
 
   Future<T> _withWriteLock<T>(
     Future<T> Function() action,
   ) {
-    final completer = Completer<T>();
+    final result = _writeQueue.then((_) => action());
 
-    _writeQueue = _writeQueue.then((_) async {
-      try {
-        completer.complete(await action());
-      } catch (error, stackTrace) {
-        completer.completeError(error, stackTrace);
-      }
-    });
+    // Luôn phục hồi hàng đợi kể cả khi một thao tác thất bại.
+    _writeQueue = result.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stackTrace) {},
+    );
 
-    return completer.future;
+    return result;
   }
 
   // ==================== HABITS ====================
@@ -54,11 +53,13 @@ class HabitRepository {
               ),
             );
           }
-        } catch (_) {}
+        } catch (_) {
+          continue;
+        }
       }
 
       return habits;
-    } catch (_) {
+    } catch (error) {
       return [];
     }
   }
@@ -129,26 +130,32 @@ class HabitRepository {
               ),
             );
           }
-        } catch (_) {}
+        } catch (_) {
+          continue;
+        }
       }
 
       return sessions;
-    } catch (_) {
+    } catch (error) {
       return [];
     }
   }
 
-  // Lưu phiên học, không cho phép trùng ID.
   Future<void> saveSession(StudySessionModel session) {
     return _withWriteLock(() async {
       final prefs = await SharedPreferences.getInstance();
       final sessions = await getSessions();
 
-      if (sessions.any((item) => item.id == session.id)) {
-        return;
-      }
+      // ID được sử dụng để chống lưu trùng phiên học.
+      final index = sessions.indexWhere(
+        (item) => item.id == session.id,
+      );
 
-      sessions.add(session);
+      if (index != -1) {
+        sessions[index] = session;
+      } else {
+        sessions.add(session);
+      }
 
       await prefs.setString(
         _sessionsKey,
@@ -159,7 +166,6 @@ class HabitRepository {
     });
   }
 
-  // Cập nhật phiên học.
   Future<void> updateSession(StudySessionModel session) {
     return _withWriteLock(() async {
       final prefs = await SharedPreferences.getInstance();
@@ -182,7 +188,6 @@ class HabitRepository {
     });
   }
 
-  // Lấy lịch sử phiên học mới nhất trước.
   Future<List<StudySessionModel>> getSessionHistory() async {
     final sessions = await getSessions();
 
@@ -193,7 +198,6 @@ class HabitRepository {
     return sessions;
   }
 
-  // Chỉ lấy các phiên đã hoàn thành.
   Future<List<StudySessionModel>> getCompletedSessions() async {
     final sessions = await getSessionHistory();
 
@@ -202,7 +206,6 @@ class HabitRepository {
         .toList();
   }
 
-  // Lọc lịch sử theo thói quen.
   Future<List<StudySessionModel>> getSessionsByHabit(
     String habitId,
   ) async {
@@ -213,7 +216,6 @@ class HabitRepository {
         .toList();
   }
 
-  // Tính tổng thời gian học (phút).
   Future<int> getTotalStudyMinutes() async {
     final sessions = await getCompletedSessions();
 
@@ -223,14 +225,12 @@ class HabitRepository {
     );
   }
 
-  // Đếm số phiên học hoàn thành.
   Future<int> getCompletedSessionCount() async {
     final sessions = await getCompletedSessions();
 
     return sessions.length;
   }
 
-  // Xóa một phiên học.
   Future<void> deleteSession(String sessionId) {
     return _withWriteLock(() async {
       final prefs = await SharedPreferences.getInstance();
@@ -249,12 +249,39 @@ class HabitRepository {
     });
   }
 
-  // Xóa toàn bộ lịch sử phiên học.
   Future<void> clearSessionHistory() {
     return _withWriteLock(() async {
       final prefs = await SharedPreferences.getInstance();
 
       await prefs.remove(_sessionsKey);
+    });
+  }
+
+  // ==================== DAILY STUDY GOAL ====================
+
+  Future<int> getDailyStudyGoal() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final goal = prefs.getInt(_dailyGoalKey);
+
+    if (goal == null || goal < 1 || goal > 1440) {
+      return 30;
+    }
+
+    return goal;
+  }
+
+  Future<void> saveDailyStudyGoal(int minutes) {
+    if (minutes < 1 || minutes > 1440) {
+      throw ArgumentError(
+        'Mục tiêu học phải từ 1 đến 1440 phút.',
+      );
+    }
+
+    return _withWriteLock(() async {
+      final prefs = await SharedPreferences.getInstance();
+
+      await prefs.setInt(_dailyGoalKey, minutes);
     });
   }
 
@@ -267,7 +294,9 @@ class HabitRepository {
     DateTime? sessionStartedAt,
     DateTime? timerEndsAt,
   }) {
-    if (selectedMinutes <= 0 || remainingSeconds < 0) {
+    if (![30, 45, 60].contains(selectedMinutes) ||
+        remainingSeconds < 0 ||
+        remainingSeconds > selectedMinutes * 60) {
       throw ArgumentError('Timer state không hợp lệ');
     }
 
@@ -310,9 +339,10 @@ class HabitRepository {
       final wasRunning = state['wasRunning'];
 
       if (selectedMinutes is! int ||
-          selectedMinutes <= 0 ||
+          ![30, 45, 60].contains(selectedMinutes) ||
           remainingSeconds is! int ||
           remainingSeconds < 0 ||
+          remainingSeconds > selectedMinutes * 60 ||
           wasRunning is! bool) {
         await clearTimerState();
         return null;
@@ -333,15 +363,17 @@ class HabitRepository {
       }
 
       return state;
-    } catch (_) {
+    } catch (error) {
       await clearTimerState();
       return null;
     }
   }
 
-  Future<void> clearTimerState() async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<void> clearTimerState() {
+    return _withWriteLock(() async {
+      final prefs = await SharedPreferences.getInstance();
 
-    await prefs.remove(_timerStateKey);
+      await prefs.remove(_timerStateKey);
+    });
   }
 }
