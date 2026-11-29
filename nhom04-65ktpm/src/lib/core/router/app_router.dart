@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/b1_materials/presentation/screens/material_detail_screen.dart';
 import '../../features/b1_materials/presentation/screens/materials_screen.dart';
 import '../../features/exercises/presentation/screens/exercise_detail_screen.dart';
@@ -13,6 +16,7 @@ import '../../features/learning_path/presentation/screens/learning_path_screen.d
 import '../../features/learning_path/presentation/screens/onboarding_survey_screen.dart';
 import '../../features/learning_path/presentation/screens/tour_detail_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../shell/home_shell.dart';
 import 'app_routes.dart';
 
@@ -22,14 +26,37 @@ GoRouter createAppRouter(AuthProvider auth) {
     refreshListenable: auth,
     redirect: (context, state) {
       final atLogin = state.matchedLocation == AppRoutes.login;
-      if (!auth.isSignedIn) return atLogin ? null : AppRoutes.login;
-      if (atLogin) return AppRoutes.home;
+      final atRegister = state.matchedLocation == AppRoutes.register;
+      final atForgotPassword =
+          state.matchedLocation == AppRoutes.forgotPassword;
+      final atResetPassword = state.matchedLocation == AppRoutes.resetPassword;
+      final atAuthScreen =
+          atLogin || atRegister || atForgotPassword || atResetPassword;
+      if (auth.isInitializing) return atAuthScreen ? null : AppRoutes.login;
+      if (auth.isPasswordRecovery) {
+        return atResetPassword ? null : AppRoutes.resetPassword;
+      }
+      if (atResetPassword) return AppRoutes.forgotPassword;
+      if (!auth.isSignedIn) return atAuthScreen ? null : AppRoutes.login;
+      if (atAuthScreen) return AppRoutes.home;
       return null;
     },
     routes: [
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) => const ResetPasswordScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(navigationShell: shell),
@@ -104,7 +131,16 @@ GoRouter createAppRouter(AuthProvider auth) {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const ProfileScreen(),
+                builder:
+                    (context, state) => SettingsScreen(
+                      onOpenProfile: () => context.push(AppRoutes.profileDetails),
+                    ),
+                routes: [
+                  GoRoute(
+                    path: 'details',
+                    builder: (context, state) => const ProfileScreen(),
+                  ),
+                ],
               ),
             ],
           ),
