@@ -38,9 +38,11 @@ Future<void> main() async {
             return provider;
           },
         ),
-        ChangeNotifierProvider(
-          create: (_) => HabitProvider(HabitRepository()),
-        ),
+       ChangeNotifierProvider(
+  create: (_) => HabitProvider(habitRepository)
+    ..restoreTimerState()
+    ..loadStatistics(),
+),
       ],
       child: const TluB1DailyApp(),
     ),
