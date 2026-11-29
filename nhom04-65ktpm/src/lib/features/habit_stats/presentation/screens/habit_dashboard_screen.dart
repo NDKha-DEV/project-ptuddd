@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/habit_provider.dart';
+import 'study_schedule_screen.dart';
 
 class HabitDashboardScreen extends StatefulWidget {
   const HabitDashboardScreen({super.key});
@@ -318,12 +319,58 @@ class _HabitDashboardScreenState
 
               const SizedBox(height: 24),
 
-              // STUDY SESSION HISTORY - MỤC 13
+              // MỤC 13: LỊCH SỬ PHIÊN HỌC
 
               _sectionTitle('Lịch sử phiên học'),
               const SizedBox(height: 12),
 
               _sessionHistorySection(context, provider),
+
+              const SizedBox(height: 12),
+
+              // MỤC 14: LỊCH HỌC THEO NGÀY
+
+              _sectionTitle('Lịch học theo ngày'),
+              const SizedBox(height: 12),
+
+              Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(16),
+                  leading: CircleAvatar(
+                    radius: 25,
+                    backgroundColor:
+                        theme.colorScheme.primaryContainer,
+                    child: Icon(
+                      Icons.calendar_month_rounded,
+                      size: 28,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  title: const Text(
+                    'Xem lịch học',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: const Padding(
+                    padding: EdgeInsets.only(top: 6),
+                    child: Text(
+                      'Xem phiên học, thời gian và tổng thời lượng '
+                      'theo từng ngày.',
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const StudyScheduleScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ),
 
               const SizedBox(height: 24),
 
@@ -389,8 +436,6 @@ class _HabitDashboardScreenState
 
     return Column(
       children: [
-        // TOTAL STATISTICS
-
         Row(
           children: [
             Expanded(
@@ -414,8 +459,6 @@ class _HabitDashboardScreenState
         ),
 
         const SizedBox(height: 12),
-
-        // HISTORY LIST
 
         Card(
           child: Column(
@@ -445,8 +488,7 @@ class _HabitDashboardScreenState
                 ),
               ),
 
-              if (provider.isLoadingHistory &&
-                  sessions.isEmpty)
+              if (provider.isLoadingHistory && sessions.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(24),
                   child: CircularProgressIndicator(),
@@ -478,86 +520,80 @@ class _HabitDashboardScreenState
                   ),
                 )
               else
-                ...sessions.map(
-                  (session) {
-                    final dateText = DateFormat(
-                      'dd/MM/yyyy • HH:mm',
-                    ).format(session.startedAt);
+                ...sessions.map((session) {
+                  final dateText = DateFormat(
+                    'dd/MM/yyyy • HH:mm',
+                  ).format(session.startedAt);
 
-                    return Column(
-                      children: [
-                        const Divider(height: 1),
+                  return Column(
+                    children: [
+                      const Divider(height: 1),
 
-                        ListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 6,
-                          ),
-
-                          leading: CircleAvatar(
-                            backgroundColor: session.isCompleted
-                                ? Colors.green.withValues(alpha: 0.12)
-                                : theme.colorScheme.surfaceContainerHighest,
-                            child: Icon(
-                              session.isCompleted
-                                  ? Icons.check_circle_outline
-                                  : Icons.timer_outlined,
-                              color: session.isCompleted
-                                  ? Colors.green
-                                  : theme.colorScheme.primary,
-                            ),
-                          ),
-
-                          title: Text(
-                            session.habitName.isNotEmpty
-                                ? session.habitName
-                                : 'Phiên học tập',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-
-                          subtitle: Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
-                              children: [
-                                Text(dateText),
-                                const SizedBox(height: 4),
-                                Text(
-                                  session.isCompleted
-                                      ? 'Đã hoàn thành • ${session.durationMinutes} phút'
-                                      : 'Chưa hoàn thành • ${session.durationMinutes} phút',
-                                  style: TextStyle(
-                                    color: session.isCompleted
-                                        ? Colors.green
-                                        : theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          trailing: IconButton(
-                            icon: const Icon(
-                              Icons.delete_outline,
-                              color: Colors.redAccent,
-                            ),
-                            tooltip: 'Xóa phiên học',
-                            onPressed: () {
-                              _confirmDeleteSession(
-                                context,
-                                provider,
-                                session.id,
-                              );
-                            },
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
+                        leading: CircleAvatar(
+                          backgroundColor: session.isCompleted
+                              ? Colors.green.withValues(alpha: 0.12)
+                              : theme.colorScheme.surfaceContainerHighest,
+                          child: Icon(
+                            session.isCompleted
+                                ? Icons.check_circle_outline
+                                : Icons.timer_outlined,
+                            color: session.isCompleted
+                                ? Colors.green
+                                : theme.colorScheme.primary,
                           ),
                         ),
-                      ],
-                    );
-                  },
-                ),
+                        title: Text(
+                          session.habitName.isNotEmpty
+                              ? session.habitName
+                              : 'Phiên học tập',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 5),
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Text(dateText),
+                              const SizedBox(height: 4),
+                              Text(
+                                session.isCompleted
+                                    ? 'Đã hoàn thành • ${session.durationMinutes} phút'
+                                    : 'Chưa hoàn thành • ${session.durationMinutes} phút',
+                                style: TextStyle(
+                                  color: session.isCompleted
+                                      ? Colors.green
+                                      : theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.redAccent,
+                          ),
+                          tooltip: 'Xóa phiên học',
+                          onPressed: () {
+                            _confirmDeleteSession(
+                              context,
+                              provider,
+                              session.id,
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                }),
 
               if (sessions.isNotEmpty)
                 const Divider(height: 1),
