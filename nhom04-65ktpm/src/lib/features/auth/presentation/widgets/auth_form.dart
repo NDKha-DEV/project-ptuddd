@@ -219,7 +219,7 @@ class _AuthFormState extends State<AuthForm> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
-                          'OR',
+                          'Hoặc',
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
                       ),
@@ -239,7 +239,7 @@ class _AuthFormState extends State<AuthForm> {
                               color: colorScheme.primary,
                             ),
                           )
-                        : const Text('Continue with Google'),
+                        : const Text('Tiếp tục với Google'),
                   ),
                 ],
                 const SizedBox(height: 12),

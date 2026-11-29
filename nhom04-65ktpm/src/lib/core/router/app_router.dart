@@ -16,6 +16,7 @@ import '../../features/learning_path/presentation/screens/learning_path_screen.d
 import '../../features/learning_path/presentation/screens/onboarding_survey_screen.dart';
 import '../../features/learning_path/presentation/screens/tour_detail_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../shell/home_shell.dart';
 import 'app_routes.dart';
 
@@ -130,7 +131,16 @@ GoRouter createAppRouter(AuthProvider auth) {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const ProfileScreen(),
+                builder:
+                    (context, state) => SettingsScreen(
+                      onOpenProfile: () => context.push(AppRoutes.profileDetails),
+                    ),
+                routes: [
+                  GoRoute(
+                    path: 'details',
+                    builder: (context, state) => const ProfileScreen(),
+                  ),
+                ],
               ),
             ],
           ),

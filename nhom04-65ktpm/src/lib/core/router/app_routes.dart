@@ -14,6 +14,7 @@ class AppRoutes {
   static const exercises = '/exercises'; // M3
   static const learningPath = '/learning-path'; // M4
   static const profile = '/profile'; // M1
+  static const profileDetails = '$profile/details'; // M1
 
   // Màn hình chi tiết
   static String materialDetail(String materialId) => '$materials/$materialId';
