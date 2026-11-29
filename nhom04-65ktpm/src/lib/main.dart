@@ -1,0 +1,69 @@
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'app.dart';
+import 'core/services/supabase_bootstrap.dart';
+import 'features/auth/presentation/providers/auth_provider.dart';
+import 'features/learning_path/data/repositories/learning_path_repository.dart';
+import 'features/learning_path/presentation/providers/learning_path_provider.dart';
+<<<<<<< HEAD
+import 'features/habit_stats/data/repositories/habit_repository.dart';
+import 'features/habit_stats/presentation/providers/habit_provider.dart';
+=======
+import 'features/profile/data/repositories/profile_repository.dart';
+import 'features/profile/presentation/providers/profile_provider.dart';
+>>>>>>> origin/nhom04-65ktpm
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final supabaseReady = await SupabaseBootstrap.init();
+  final auth = AuthProvider(supabaseReady: supabaseReady);
+  await auth.initialize();
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => auth),
+        ChangeNotifierProxyProvider<AuthProvider, LearningPathProvider>(
+          create: (_) => LearningPathProvider(
+            repository: LearningPathRepository(supabaseReady: supabaseReady),
+          ),
+          update: (_, auth, pathProvider) {
+            final provider =
+                pathProvider ??
+                LearningPathProvider(
+                  repository: LearningPathRepository(
+                    supabaseReady: supabaseReady,
+                  ),
+                );
+            Future.microtask(() => provider.syncUid(auth.uid));
+            return provider;
+          },
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ProfileProvider>(
+          create: (_) => ProfileProvider(
+            profileRepository: ProfileRepository(supabaseReady: supabaseReady),
+          ),
+          update: (_, auth, profileProvider) {
+            final provider =
+                profileProvider ??
+                ProfileProvider(
+                  profileRepository: ProfileRepository(
+                    supabaseReady: supabaseReady,
+                  ),
+                );
+            Future.microtask(() => provider.syncUid(auth.uid));
+            return provider;
+          },
+        ),
+       ChangeNotifierProvider(
+  create: (_) => HabitProvider(habitRepository)
+    ..restoreTimerState()
+    ..loadStatistics(),
+),
+      ],
+      child: const TluB1DailyApp(),
+    ),
+  );
+}
