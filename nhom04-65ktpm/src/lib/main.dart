@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,8 +7,13 @@ import 'core/services/supabase_bootstrap.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/learning_path/data/repositories/learning_path_repository.dart';
 import 'features/learning_path/presentation/providers/learning_path_provider.dart';
+<<<<<<< HEAD
+import 'features/habit_stats/data/repositories/habit_repository.dart';
+import 'features/habit_stats/presentation/providers/habit_provider.dart';
+=======
 import 'features/profile/data/repositories/profile_repository.dart';
 import 'features/profile/presentation/providers/profile_provider.dart';
+>>>>>>> origin/nhom04-65ktpm
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +57,11 @@ Future<void> main() async {
             return provider;
           },
         ),
-        // Mỗi module đăng ký provider của mình tại đây.
+       ChangeNotifierProvider(
+  create: (_) => HabitProvider(habitRepository)
+    ..restoreTimerState()
+    ..loadStatistics(),
+),
       ],
       child: const TluB1DailyApp(),
     ),
