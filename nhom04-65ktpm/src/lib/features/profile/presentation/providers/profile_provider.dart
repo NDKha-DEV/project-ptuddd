@@ -15,6 +15,7 @@ class ProfileProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool _isSaving = false;
   String? _errorMessage;
+  int _generation = 0;
 
   String? get uid => _uid;
   Profile? get profile => _profile;
@@ -48,19 +49,24 @@ class ProfileProvider extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if (_isLoading) return;
 
+    final generation = ++_generation;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _profile = await _repository.loadOrCreateProfile(userId: uid);
+      final profile = await _repository.loadOrCreateProfile(userId: uid);
+      if (!_isCurrent(uid, generation)) return;
+      _profile = profile;
     } catch (e) {
+      if (!_isCurrent(uid, generation)) return;
       _errorMessage = 'Không thể tải hồ sơ: ${_message(e)}';
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (_isCurrent(uid, generation)) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -73,28 +79,40 @@ class ProfileProvider extends ChangeNotifier {
     }
     if (_isSaving) return null;
 
+    final generation = _generation;
     _isSaving = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _profile = await _repository.updateProfile(changes, userId: uid);
-      return _profile;
+      final updated = await _repository.updateProfile(changes, userId: uid);
+      if (!_isCurrent(uid, generation)) return null;
+      _profile = updated;
+      return updated;
     } catch (e) {
+      if (!_isCurrent(uid, generation)) return null;
       _errorMessage = 'Không thể cập nhật hồ sơ: ${_message(e)}';
       return null;
     } finally {
-      _isSaving = false;
-      notifyListeners();
+      if (_isCurrent(uid, generation)) {
+        _isSaving = false;
+        notifyListeners();
+      }
     }
   }
 
   void _clearProfile() {
+    _generation++;
     _uid = null;
     _profile = null;
+    _isLoading = false;
+    _isSaving = false;
     _errorMessage = null;
     notifyListeners();
   }
+
+  bool _isCurrent(String uid, int generation) =>
+      _uid == uid && _generation == generation;
 
   String _message(Object error) {
     if (error is StateError) return error.message;
