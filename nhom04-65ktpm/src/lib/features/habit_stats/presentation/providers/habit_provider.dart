@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../data/models/habit_model.dart';
 import '../../data/models/study_session_model.dart';
 import '../../data/repositories/habit_repository.dart';
 
@@ -19,12 +20,16 @@ class HabitProvider extends ChangeNotifier {
   bool _isRunning = false;
   bool _isSavingSession = false;
   bool _disposed = false;
+  bool _isRestoring = false;
 
   int _studiedMinutesToday = 0;
   int _studiedMinutesThisWeek = 0;
-
   int _currentStreak = 0;
   int _bestStreak = 0;
+
+  List<HabitModel> _habits = [];
+
+  List<HabitModel> get habits => List.unmodifiable(_habits);
 
   DateTime? _sessionStartedAt;
   DateTime? _timerEndsAt;
@@ -50,22 +55,130 @@ class HabitProvider extends ChangeNotifier {
   }
 
   void _safeNotify() {
-    if (!_disposed) {
-      notifyListeners();
+    if (!_disposed) notifyListeners();
+  }
+
+  // RESTORE TIMER
+
+  Future<void> restoreTimerState() async {
+    if (_isRestoring || _disposed) return;
+
+    _isRestoring = true;
+
+    try {
+      final state = await _repository.getTimerState();
+
+      if (_disposed) return;
+      if (state == null) return;
+
+      final minutes = state['selectedMinutes'];
+      final remaining = state['remainingSeconds'];
+
+      if (minutes is! int ||
+          remaining is! int ||
+          ![30, 45, 60].contains(minutes)) {
+        await _repository.clearTimerState();
+        return;
+      }
+
+      _selectedMinutes = minutes;
+      _remainingSeconds = remaining.clamp(0, minutes * 60);
+
+      final startedAtString = state['sessionStartedAt'];
+      final endsAtString = state['timerEndsAt'];
+
+      _sessionStartedAt = startedAtString is String
+          ? DateTime.tryParse(startedAtString)
+          : null;
+
+      _timerEndsAt = endsAtString is String
+          ? DateTime.tryParse(endsAtString)
+          : null;
+
+      final wasRunning = state['wasRunning'] == true;
+
+      if (_sessionStartedAt == null) {
+        _remainingSeconds = _selectedMinutes * 60;
+        _timerEndsAt = null;
+        await _repository.clearTimerState();
+        _safeNotify();
+        return;
+      }
+
+      if (wasRunning && _timerEndsAt != null) {
+        final difference = _timerEndsAt!
+            .difference(DateTime.now())
+            .inMilliseconds;
+
+        if (difference <= 0) {
+          _remainingSeconds = 0;
+          _isRunning = false;
+
+          await _saveCompletedSession();
+          return;
+        }
+
+        _remainingSeconds = (difference + 999) ~/ 1000;
+      }
+
+      _isRunning = false;
+      _timerEndsAt = null;
+
+      await _saveCurrentTimerState(wasRunning: false);
+
+      _safeNotify();
+    } catch (error) {
+      debugPrint('Error restoring timer: $error');
+    } finally {
+      _isRestoring = false;
     }
   }
 
-  // ==============================
+  // SAVE TIMER STATE
+
+  Future<void> _saveCurrentTimerState({
+    required bool wasRunning,
+  }) async {
+    await _repository.saveTimerState(
+      selectedMinutes: _selectedMinutes,
+      remainingSeconds: _remainingSeconds,
+      wasRunning: wasRunning,
+      sessionStartedAt: _sessionStartedAt,
+      timerEndsAt: _timerEndsAt,
+    );
+  }
+
+  // HABIT MANAGEMENT
+
+  Future<void> loadHabits() async {
+    try {
+      final habits = await _repository.getHabits();
+
+      if (_disposed) return;
+
+      _habits = habits;
+      _safeNotify();
+    } catch (error) {
+      debugPrint('Error loading habits: $error');
+    }
+  }
+
+  Future<void> saveHabit(HabitModel habit) async {
+    try {
+      await _repository.saveHabit(habit);
+      await loadHabits();
+    } catch (error) {
+      debugPrint('Error saving habit: $error');
+    }
+  }
+
   // STATISTICS
-  // ==============================
 
   Future<void> loadStatistics() async {
     try {
       final sessions = await _repository.getSessions();
 
-      final completedSessions = sessions
-          .where((session) => session.isCompleted)
-          .toList();
+      if (_disposed) return;
 
       final now = DateTime.now();
 
@@ -78,6 +191,14 @@ class HabitProvider extends ChangeNotifier {
       final startOfWeek = today.subtract(
         Duration(days: today.weekday - 1),
       );
+
+      // Chỉ lấy phiên học đã hoàn thành và không nằm trong tương lai.
+      final completedSessions = sessions.where((session) {
+        return session.isCompleted &&
+            !session.startedAt.isAfter(now);
+      }).toList();
+
+      // COMMIT 8: STUDY TIME TODAY
 
       _studiedMinutesToday = completedSessions
           .where((session) {
@@ -92,17 +213,20 @@ class HabitProvider extends ChangeNotifier {
             (sum, session) => sum + session.durationMinutes,
           );
 
+      // STUDY TIME THIS WEEK
+
       _studiedMinutesThisWeek = completedSessions
           .where((session) {
             final date = session.startedAt;
 
-            return !date.isBefore(startOfWeek) &&
-                !date.isAfter(now);
+            return !date.isBefore(startOfWeek);
           })
           .fold(
             0,
             (sum, session) => sum + session.durationMinutes,
           );
+
+      // STUDY DAYS
 
       final studyDays = completedSessions.map((session) {
         final date = session.startedAt;
@@ -114,7 +238,8 @@ class HabitProvider extends ChangeNotifier {
         );
       }).toSet();
 
-      // Current streak
+      // CURRENT STREAK
+
       _currentStreak = 0;
 
       var checkDate = today;
@@ -133,7 +258,8 @@ class HabitProvider extends ChangeNotifier {
         );
       }
 
-      // Best streak
+      // BEST STREAK
+
       _bestStreak = 0;
 
       final sortedDays = studyDays.toList()..sort();
@@ -162,13 +288,12 @@ class HabitProvider extends ChangeNotifier {
     }
   }
 
-  // ==============================
-  // SELECT TIMER DURATION
-  // ==============================
+  // SELECT DURATION
 
   void selectDuration(int minutes) {
     if (_isRunning ||
         _isSavingSession ||
+        _sessionStartedAt != null ||
         ![30, 45, 60].contains(minutes)) {
       return;
     }
@@ -179,15 +304,14 @@ class HabitProvider extends ChangeNotifier {
     _selectedMinutes = minutes;
     _remainingSeconds = minutes * 60;
 
-    _sessionStartedAt = null;
     _timerEndsAt = null;
 
     _safeNotify();
+
+    _saveCurrentTimerState(wasRunning: false);
   }
 
-  // ==============================
   // START TIMER
-  // ==============================
 
   void startTimer() {
     if (_isRunning ||
@@ -206,28 +330,22 @@ class HabitProvider extends ChangeNotifier {
 
     _safeNotify();
 
+    _saveCurrentTimerState(wasRunning: true);
+
     _startTicker();
   }
-
-  // ==============================
-  // TIMER TICKER
-  // ==============================
 
   void _startTicker() {
     _timer?.cancel();
 
     _timer = Timer.periodic(
       const Duration(seconds: 1),
-      (_) {
-        _updateRemainingTime();
-      },
+      (_) => _updateRemainingTime(),
     );
   }
 
   void _updateRemainingTime() {
-    if (!_isRunning || _timerEndsAt == null) {
-      return;
-    }
+    if (!_isRunning || _timerEndsAt == null) return;
 
     final difference = _timerEndsAt!
         .difference(DateTime.now())
@@ -244,9 +362,7 @@ class HabitProvider extends ChangeNotifier {
     _safeNotify();
   }
 
-  // ==============================
   // PAUSE TIMER
-  // ==============================
 
   void pauseTimer() {
     if (!_isRunning) return;
@@ -273,11 +389,11 @@ class HabitProvider extends ChangeNotifier {
     }
 
     _safeNotify();
+
+    _saveCurrentTimerState(wasRunning: false);
   }
 
-  // ==============================
   // RESUME TIMER
-  // ==============================
 
   void resumeTimer() {
     if (_isRunning ||
@@ -289,32 +405,29 @@ class HabitProvider extends ChangeNotifier {
     startTimer();
   }
 
-  // ==============================
   // RESET TIMER
-  // ==============================
 
   void resetTimer() {
+    if (_isSavingSession) return;
+
     _timer?.cancel();
     _timer = null;
 
     _isRunning = false;
-
     _remainingSeconds = _selectedMinutes * 60;
 
     _sessionStartedAt = null;
     _timerEndsAt = null;
 
     _safeNotify();
+
+    _repository.clearTimerState();
   }
 
-  // ==============================
   // COMPLETE TIMER
-  // ==============================
 
   void _completeTimer() {
-    if (!_isRunning || _isSavingSession) {
-      return;
-    }
+    if (_isSavingSession) return;
 
     _timer?.cancel();
     _timer = null;
@@ -328,9 +441,7 @@ class HabitProvider extends ChangeNotifier {
     _saveCompletedSession();
   }
 
-  // ==============================
-  // SAVE STUDY SESSION
-  // ==============================
+  // SAVE COMPLETED SESSION
 
   Future<void> _saveCompletedSession() async {
     if (_isSavingSession) return;
@@ -342,22 +453,21 @@ class HabitProvider extends ChangeNotifier {
     final duration = _selectedMinutes;
 
     _isSavingSession = true;
-
-    _sessionStartedAt = null;
-
     _safeNotify();
 
     try {
       final session = StudySessionModel(
-        id: DateTime.now()
-            .microsecondsSinceEpoch
-            .toString(),
+        id: startedAt.microsecondsSinceEpoch.toString(),
         startedAt: startedAt,
         durationMinutes: duration,
         isCompleted: true,
       );
 
       await _repository.saveSession(session);
+
+      _sessionStartedAt = null;
+
+      await _repository.clearTimerState();
 
       await loadStatistics();
 
@@ -370,9 +480,7 @@ class HabitProvider extends ChangeNotifier {
     }
   }
 
-  // ==============================
   // DISPOSE
-  // ==============================
 
   @override
   void dispose() {
