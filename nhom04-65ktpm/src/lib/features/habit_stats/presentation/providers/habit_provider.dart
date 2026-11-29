@@ -27,9 +27,14 @@ class HabitProvider extends ChangeNotifier {
   int _currentStreak = 0;
   int _bestStreak = 0;
 
+  Map<DateTime, int> _studiedMinutesByDay = {};
+
   List<HabitModel> _habits = [];
 
   List<HabitModel> get habits => List.unmodifiable(_habits);
+
+  Map<DateTime, int> get studiedMinutesByDay =>
+      Map.unmodifiable(_studiedMinutesByDay);
 
   DateTime? _sessionStartedAt;
   DateTime? _timerEndsAt;
@@ -231,6 +236,37 @@ class HabitProvider extends ChangeNotifier {
             (sum, session) => sum + session.durationMinutes,
           );
 
+      // STUDY MINUTES BY DAY - LAST 7 DAYS
+
+      final Map<DateTime, int> weeklyData = {};
+
+      for (int i = 6; i >= 0; i--) {
+        final date = DateTime(
+          now.year,
+          now.month,
+          now.day,
+        ).subtract(Duration(days: i));
+
+        weeklyData[date] = 0;
+      }
+
+      for (final session in completedSessions) {
+        final date = session.startedAt;
+
+        final studyDate = DateTime(
+          date.year,
+          date.month,
+          date.day,
+        );
+
+        if (weeklyData.containsKey(studyDate)) {
+          weeklyData[studyDate] =
+              weeklyData[studyDate]! + session.durationMinutes;
+        }
+      }
+
+      _studiedMinutesByDay = weeklyData;
+
       // STUDY DAYS
 
       final Set<DateTime> studyDays = completedSessions.map((session) {
@@ -261,7 +297,7 @@ class HabitProvider extends ChangeNotifier {
         );
       }
 
-      // BEST STREAK - COMMIT 11
+      // BEST STREAK
 
       _bestStreak = 0;
 
@@ -297,6 +333,7 @@ class HabitProvider extends ChangeNotifier {
 
       debugPrint('Current streak: $_currentStreak');
       debugPrint('Best streak: $_bestStreak');
+      debugPrint('Weekly chart: $_studiedMinutesByDay');
     } catch (error) {
       debugPrint('Error loading statistics: $error');
     }

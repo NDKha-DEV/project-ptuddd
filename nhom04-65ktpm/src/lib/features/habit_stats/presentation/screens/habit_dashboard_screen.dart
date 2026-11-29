@@ -17,7 +17,6 @@ class _HabitDashboardScreenState
     extends State<HabitDashboardScreen> {
   int _dailyGoal = 30;
 
-  
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -25,8 +24,17 @@ class _HabitDashboardScreenState
     return Consumer<HabitProvider>(
       builder: (context, provider, child) {
         final studiedMinutes = provider.studiedMinutesToday;
+
         final progress =
             (studiedMinutes / _dailyGoal).clamp(0.0, 1.0);
+
+        final isBusy = provider.isSavingSession;
+
+        final canChangeDuration =
+            !provider.isRunning &&
+            !isBusy &&
+            provider.remainingSeconds ==
+                provider.selectedMinutes * 60;
 
         return Scaffold(
           appBar: AppBar(
@@ -188,6 +196,15 @@ class _HabitDashboardScreenState
 
               const SizedBox(height: 24),
 
+              // WEEKLY STUDY CHART - COMMIT 12
+
+              _sectionTitle('Thống kê học tập 7 ngày'),
+              const SizedBox(height: 12),
+
+              _weeklyChart(context, provider),
+
+              const SizedBox(height: 24),
+
               _sectionTitle('Phiên học tập'),
               const SizedBox(height: 12),
 
@@ -229,9 +246,11 @@ class _HabitDashboardScreenState
                           ),
                         ],
                         selected: {provider.selectedMinutes},
-                        onSelectionChanged: (values) {
-                          provider.selectDuration(values.first);
-                        },
+                        onSelectionChanged: canChangeDuration
+                            ? (values) {
+                                provider.selectDuration(values.first);
+                              }
+                            : null,
                       ),
 
                       const SizedBox(height: 16),
@@ -240,21 +259,28 @@ class _HabitDashboardScreenState
                         children: [
                           Expanded(
                             child: FilledButton.icon(
-                              onPressed: provider.isRunning
-                                  ? provider.pauseTimer
-                                  : provider.startTimer,
+                              onPressed: isBusy
+                                  ? null
+                                  : provider.isRunning
+                                      ? provider.pauseTimer
+                                      : provider.remainingSeconds <
+                                              provider.selectedMinutes * 60
+                                          ? provider.resumeTimer
+                                          : provider.startTimer,
                               icon: Icon(
                                 provider.isRunning
                                     ? Icons.pause
                                     : Icons.play_arrow,
                               ),
                               label: Text(
-                                provider.isRunning
-                                    ? 'Tạm dừng'
-                                    : provider.remainingSeconds <
-                                            provider.selectedMinutes * 60
-                                        ? 'Tiếp tục học'
-                                        : 'Bắt đầu học',
+                                isBusy
+                                    ? 'Đang lưu...'
+                                    : provider.isRunning
+                                        ? 'Tạm dừng'
+                                        : provider.remainingSeconds <
+                                                provider.selectedMinutes * 60
+                                            ? 'Tiếp tục học'
+                                            : 'Bắt đầu học',
                               ),
                             ),
                           ),
@@ -262,7 +288,9 @@ class _HabitDashboardScreenState
                           const SizedBox(width: 12),
 
                           IconButton.outlined(
-                            onPressed: provider.resetTimer,
+                            onPressed: isBusy
+                                ? null
+                                : provider.resetTimer,
                             icon: const Icon(Icons.refresh),
                             tooltip: 'Đặt lại',
                           ),
@@ -319,6 +347,173 @@ class _HabitDashboardScreenState
           ),
         );
       },
+    );
+  }
+
+  // WEEKLY CHART
+
+  Widget _weeklyChart(
+    BuildContext context,
+    HabitProvider provider,
+  ) {
+    final theme = Theme.of(context);
+
+    final data = provider.studiedMinutesByDay;
+    final entries = data.entries.toList();
+
+    int maxMinutes = 0;
+
+    for (final entry in entries) {
+      if (entry.value > maxMinutes) {
+        maxMinutes = entry.value;
+      }
+    }
+
+    final today = DateTime.now();
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Thời gian học mỗi ngày',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  '${provider.studiedMinutesThisWeek} phút tuần này',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+
+            if (entries.isEmpty)
+              const SizedBox(
+                height: 140,
+                child: Center(
+                  child: Text('Chưa có dữ liệu học tập.'),
+                ),
+              )
+            else
+              SizedBox(
+                height: 155,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: entries.map((entry) {
+                    final date = entry.key;
+                    final minutes = entry.value;
+
+                    final isToday =
+                        date.year == today.year &&
+                        date.month == today.month &&
+                        date.day == today.day;
+
+                    final barHeight = maxMinutes == 0
+                        ? 4.0
+                        : (minutes / maxMinutes * 100)
+                            .clamp(4.0, 100.0);
+
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 3,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              '$minutes',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: isToday
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+
+                            const SizedBox(height: 6),
+
+                            Container(
+                              height: barHeight,
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: isToday
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.secondaryContainer,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(8),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 8),
+
+                            Text(
+                              DateFormat('dd/MM').format(date),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: isToday
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.onSurfaceVariant,
+                                fontWeight: isToday
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+
+            const SizedBox(height: 12),
+
+            Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Hôm nay',
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(width: 16),
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Các ngày khác',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
