@@ -182,15 +182,21 @@ class HabitProvider extends ChangeNotifier {
 
       final now = DateTime.now();
 
-      final today = DateTime(
+      final today = DateTime.utc(
         now.year,
         now.month,
         now.day,
       );
 
-      final startOfWeek = today.subtract(
-        Duration(days: today.weekday - 1),
+      final startOfWeek = DateTime(
+        now.year,
+        now.month,
+        now.day,
+      ).subtract(
+        Duration(days: now.weekday - 1),
       );
+
+      // COMPLETED SESSIONS
 
       final completedSessions = sessions.where((session) {
         return session.isCompleted &&
@@ -203,9 +209,9 @@ class HabitProvider extends ChangeNotifier {
           .where((session) {
             final date = session.startedAt;
 
-            return date.year == today.year &&
-                date.month == today.month &&
-                date.day == today.day;
+            return date.year == now.year &&
+                date.month == now.month &&
+                date.day == now.day;
           })
           .fold(
             0,
@@ -227,17 +233,17 @@ class HabitProvider extends ChangeNotifier {
 
       // STUDY DAYS
 
-      final studyDays = completedSessions.map((session) {
+      final Set<DateTime> studyDays = completedSessions.map((session) {
         final date = session.startedAt;
 
-        return DateTime(
+        return DateTime.utc(
           date.year,
           date.month,
           date.day,
         );
       }).toSet();
 
-      // COMMIT 10: CURRENT STREAK
+      // CURRENT STREAK
 
       _currentStreak = 0;
 
@@ -255,31 +261,42 @@ class HabitProvider extends ChangeNotifier {
         );
       }
 
-      // BEST STREAK
+      // BEST STREAK - COMMIT 11
 
       _bestStreak = 0;
 
-      final sortedDays = studyDays.toList()..sort();
+      if (studyDays.isNotEmpty) {
+        final sortedDays = studyDays.toList()..sort();
 
-      var streak = 0;
-      DateTime? previousDate;
+        int currentBest = 1;
+        int longestStreak = 1;
 
-      for (final date in sortedDays) {
-        if (previousDate != null &&
-            date.difference(previousDate).inDays == 1) {
-          streak++;
-        } else {
-          streak = 1;
+        for (int i = 1; i < sortedDays.length; i++) {
+          final previousDate = sortedDays[i - 1];
+          final currentDate = sortedDays[i];
+
+          final difference = currentDate
+              .difference(previousDate)
+              .inDays;
+
+          if (difference == 1) {
+            currentBest++;
+          } else {
+            currentBest = 1;
+          }
+
+          if (currentBest > longestStreak) {
+            longestStreak = currentBest;
+          }
         }
 
-        if (streak > _bestStreak) {
-          _bestStreak = streak;
-        }
-
-        previousDate = date;
+        _bestStreak = longestStreak;
       }
 
       _safeNotify();
+
+      debugPrint('Current streak: $_currentStreak');
+      debugPrint('Best streak: $_bestStreak');
     } catch (error) {
       debugPrint('Error loading statistics: $error');
     }
