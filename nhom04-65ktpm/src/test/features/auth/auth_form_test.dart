@@ -108,11 +108,11 @@ void main() {
     final loginAuth = await _buildAuth();
     await tester.pumpWidget(_buildForm(loginAuth, AuthFormMode.login));
 
-    expect(find.text('OR'), findsOneWidget);
+    expect(find.text('Hoặc'), findsOneWidget);
     expect(find.byType(OutlinedButton), findsOneWidget);
-    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Tiếp tục với Google'), findsOneWidget);
 
-    await tester.tap(find.text('Continue with Google'));
+    await tester.tap(find.text('Tiếp tục với Google'));
     await tester.pumpAndSettle();
 
     expect(find.text('Chưa cấu hình Supabase.'), findsOneWidget);
@@ -120,8 +120,8 @@ void main() {
     final registerAuth = await _buildAuth();
     await tester.pumpWidget(_buildForm(registerAuth, AuthFormMode.register));
 
-    expect(find.text('OR'), findsNothing);
-    expect(find.text('Continue with Google'), findsNothing);
+    expect(find.text('Hoặc'), findsNothing);
+    expect(find.text('Tiếp tục với Google'), findsNothing);
   });
 
   testWidgets('Forgot Password validate email và hiển thị thông báo trung tính',
