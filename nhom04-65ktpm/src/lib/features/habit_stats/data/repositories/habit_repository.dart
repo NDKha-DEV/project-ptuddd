@@ -12,10 +12,11 @@ class HabitRepository {
   static const String _sessionsKey = 'm5_study_sessions';
   static const String _timerStateKey = 'm5_study_timer_state';
 
-  // Đảm bảo các thao tác ghi dữ liệu được thực hiện tuần tự.
   Future<void> _writeQueue = Future<void>.value();
 
-  Future<T> _withWriteLock<T>(Future<T> Function() action) {
+  Future<T> _withWriteLock<T>(
+    Future<T> Function() action,
+  ) {
     final completer = Completer<T>();
 
     _writeQueue = _writeQueue.then((_) async {
@@ -53,9 +54,7 @@ class HabitRepository {
               ),
             );
           }
-        } catch (_) {
-          // Bỏ qua phần tử lỗi, giữ lại dữ liệu hợp lệ.
-        }
+        } catch (_) {}
       }
 
       return habits;
@@ -130,9 +129,7 @@ class HabitRepository {
               ),
             );
           }
-        } catch (_) {
-          // Không để một session lỗi làm mất toàn bộ lịch sử.
-        }
+        } catch (_) {}
       }
 
       return sessions;
@@ -141,12 +138,12 @@ class HabitRepository {
     }
   }
 
+  // Lưu phiên học, không cho phép trùng ID.
   Future<void> saveSession(StudySessionModel session) {
     return _withWriteLock(() async {
       final prefs = await SharedPreferences.getInstance();
       final sessions = await getSessions();
 
-      // Tránh lưu trùng phiên học.
       if (sessions.any((item) => item.id == session.id)) {
         return;
       }
@@ -162,7 +159,7 @@ class HabitRepository {
     });
   }
 
-  // Cập nhật phiên học đã tồn tại.
+  // Cập nhật phiên học.
   Future<void> updateSession(StudySessionModel session) {
     return _withWriteLock(() async {
       final prefs = await SharedPreferences.getInstance();
@@ -182,6 +179,82 @@ class HabitRepository {
           sessions.map((item) => item.toMap()).toList(),
         ),
       );
+    });
+  }
+
+  // Lấy lịch sử phiên học mới nhất trước.
+  Future<List<StudySessionModel>> getSessionHistory() async {
+    final sessions = await getSessions();
+
+    sessions.sort(
+      (a, b) => b.startedAt.compareTo(a.startedAt),
+    );
+
+    return sessions;
+  }
+
+  // Chỉ lấy các phiên đã hoàn thành.
+  Future<List<StudySessionModel>> getCompletedSessions() async {
+    final sessions = await getSessionHistory();
+
+    return sessions
+        .where((session) => session.isCompleted)
+        .toList();
+  }
+
+  // Lọc lịch sử theo thói quen.
+  Future<List<StudySessionModel>> getSessionsByHabit(
+    String habitId,
+  ) async {
+    final sessions = await getSessionHistory();
+
+    return sessions
+        .where((session) => session.habitId == habitId)
+        .toList();
+  }
+
+  // Tính tổng thời gian học (phút).
+  Future<int> getTotalStudyMinutes() async {
+    final sessions = await getCompletedSessions();
+
+    return sessions.fold<int>(
+      0,
+      (total, session) => total + session.durationMinutes,
+    );
+  }
+
+  // Đếm số phiên học hoàn thành.
+  Future<int> getCompletedSessionCount() async {
+    final sessions = await getCompletedSessions();
+
+    return sessions.length;
+  }
+
+  // Xóa một phiên học.
+  Future<void> deleteSession(String sessionId) {
+    return _withWriteLock(() async {
+      final prefs = await SharedPreferences.getInstance();
+      final sessions = await getSessions();
+
+      sessions.removeWhere(
+        (session) => session.id == sessionId,
+      );
+
+      await prefs.setString(
+        _sessionsKey,
+        jsonEncode(
+          sessions.map((item) => item.toMap()).toList(),
+        ),
+      );
+    });
+  }
+
+  // Xóa toàn bộ lịch sử phiên học.
+  Future<void> clearSessionHistory() {
+    return _withWriteLock(() async {
+      final prefs = await SharedPreferences.getInstance();
+
+      await prefs.remove(_sessionsKey);
     });
   }
 
@@ -245,11 +318,15 @@ class HabitRepository {
         return null;
       }
 
-      for (final key in ['sessionStartedAt', 'timerEndsAt']) {
+      for (final key in [
+        'sessionStartedAt',
+        'timerEndsAt',
+      ]) {
         final value = state[key];
 
         if (value != null &&
-            (value is! String || DateTime.tryParse(value) == null)) {
+            (value is! String ||
+                DateTime.tryParse(value) == null)) {
           await clearTimerState();
           return null;
         }

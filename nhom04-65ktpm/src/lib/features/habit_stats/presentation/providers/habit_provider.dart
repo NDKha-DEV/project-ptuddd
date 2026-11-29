@@ -21,6 +21,7 @@ class HabitProvider extends ChangeNotifier {
   bool _isSavingSession = false;
   bool _disposed = false;
   bool _isRestoring = false;
+  bool _isLoadingHistory = false;
 
   int _studiedMinutesToday = 0;
   int _studiedMinutesThisWeek = 0;
@@ -30,6 +31,33 @@ class HabitProvider extends ChangeNotifier {
   Map<DateTime, int> _studiedMinutesByDay = {};
 
   List<HabitModel> _habits = [];
+
+  // ==================== STUDY HISTORY ====================
+
+  List<StudySessionModel> _sessions = [];
+
+  List<StudySessionModel> get sessions =>
+      List.unmodifiable(_sessions);
+
+  List<StudySessionModel> get completedSessions =>
+      List.unmodifiable(
+        _sessions.where((session) => session.isCompleted),
+      );
+
+  bool get isLoadingHistory => _isLoadingHistory;
+
+  int get totalStudyMinutes => _sessions
+      .where((session) => session.isCompleted)
+      .fold(
+        0,
+        (total, session) => total + session.durationMinutes,
+      );
+
+  int get totalCompletedSessions => _sessions
+      .where((session) => session.isCompleted)
+      .length;
+
+  // ==================== GENERAL GETTERS ====================
 
   List<HabitModel> get habits => List.unmodifiable(_habits);
 
@@ -63,7 +91,7 @@ class HabitProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  // RESTORE TIMER
+  // ==================== RESTORE TIMER ====================
 
   Future<void> restoreTimerState() async {
     if (_isRestoring || _disposed) return;
@@ -105,7 +133,9 @@ class HabitProvider extends ChangeNotifier {
       if (_sessionStartedAt == null) {
         _remainingSeconds = _selectedMinutes * 60;
         _timerEndsAt = null;
+
         await _repository.clearTimerState();
+
         _safeNotify();
         return;
       }
@@ -139,7 +169,7 @@ class HabitProvider extends ChangeNotifier {
     }
   }
 
-  // SAVE TIMER STATE
+  // ==================== SAVE TIMER STATE ====================
 
   Future<void> _saveCurrentTimerState({
     required bool wasRunning,
@@ -153,7 +183,7 @@ class HabitProvider extends ChangeNotifier {
     );
   }
 
-  // HABIT MANAGEMENT
+  // ==================== HABIT MANAGEMENT ====================
 
   Future<void> loadHabits() async {
     try {
@@ -177,7 +207,103 @@ class HabitProvider extends ChangeNotifier {
     }
   }
 
-  // STATISTICS
+  // ==================== STUDY HISTORY ====================
+
+  // Tải lịch sử phiên học.
+  Future<void> loadSessionHistory() async {
+    if (_disposed) return;
+
+    _isLoadingHistory = true;
+    _safeNotify();
+
+    try {
+      final sessions = await _repository.getSessionHistory();
+
+      if (_disposed) return;
+
+      _sessions = sessions;
+
+    } catch (error) {
+      debugPrint('Error loading session history: $error');
+    } finally {
+      _isLoadingHistory = false;
+      _safeNotify();
+    }
+  }
+
+  // Lọc lịch sử theo thói quen.
+  List<StudySessionModel> getSessionsByHabit(String habitId) {
+    return List.unmodifiable(
+      _sessions.where(
+        (session) => session.habitId == habitId,
+      ),
+    );
+  }
+
+  // Lấy phiên học theo ngày.
+  List<StudySessionModel> getSessionsByDate(DateTime date) {
+    return List.unmodifiable(
+      _sessions.where((session) {
+        final startedAt = session.startedAt;
+
+        return startedAt.year == date.year &&
+            startedAt.month == date.month &&
+            startedAt.day == date.day;
+      }),
+    );
+  }
+
+  // Tìm kiếm lịch sử theo tên thói quen.
+  List<StudySessionModel> searchSessionHistory(String keyword) {
+    final query = keyword.trim().toLowerCase();
+
+    if (query.isEmpty) {
+      return List.unmodifiable(_sessions);
+    }
+
+    return List.unmodifiable(
+      _sessions.where((session) {
+        return session.habitName.toLowerCase().contains(query);
+      }),
+    );
+  }
+
+  // Xóa một phiên học.
+  Future<void> deleteStudySession(String sessionId) async {
+    try {
+      await _repository.deleteSession(sessionId);
+
+      if (_disposed) return;
+
+      await loadSessionHistory();
+      await loadStatistics();
+
+      debugPrint('Study session deleted: $sessionId');
+    } catch (error) {
+      debugPrint('Error deleting study session: $error');
+    }
+  }
+
+  // Xóa toàn bộ lịch sử.
+  Future<void> clearStudyHistory() async {
+    try {
+      await _repository.clearSessionHistory();
+
+      if (_disposed) return;
+
+      _sessions = [];
+
+      await loadStatistics();
+
+      _safeNotify();
+
+      debugPrint('Study history cleared.');
+    } catch (error) {
+      debugPrint('Error clearing study history: $error');
+    }
+  }
+
+  // ==================== STATISTICS ====================
 
   Future<void> loadStatistics() async {
     try {
@@ -200,8 +326,6 @@ class HabitProvider extends ChangeNotifier {
       ).subtract(
         Duration(days: now.weekday - 1),
       );
-
-      // COMPLETED SESSIONS
 
       final completedSessions = sessions.where((session) {
         return session.isCompleted &&
@@ -339,7 +463,7 @@ class HabitProvider extends ChangeNotifier {
     }
   }
 
-  // SELECT DURATION
+  // ==================== SELECT DURATION ====================
 
   void selectDuration(int minutes) {
     if (_isRunning ||
@@ -362,7 +486,7 @@ class HabitProvider extends ChangeNotifier {
     _saveCurrentTimerState(wasRunning: false);
   }
 
-  // START TIMER
+  // ==================== START TIMER ====================
 
   void startTimer() {
     if (_isRunning ||
@@ -413,7 +537,7 @@ class HabitProvider extends ChangeNotifier {
     _safeNotify();
   }
 
-  // PAUSE TIMER
+  // ==================== PAUSE TIMER ====================
 
   void pauseTimer() {
     if (!_isRunning) return;
@@ -444,7 +568,7 @@ class HabitProvider extends ChangeNotifier {
     _saveCurrentTimerState(wasRunning: false);
   }
 
-  // RESUME TIMER
+  // ==================== RESUME TIMER ====================
 
   void resumeTimer() {
     if (_isRunning ||
@@ -456,7 +580,7 @@ class HabitProvider extends ChangeNotifier {
     startTimer();
   }
 
-  // RESET TIMER
+  // ==================== RESET TIMER ====================
 
   void resetTimer() {
     if (_isSavingSession) return;
@@ -475,7 +599,7 @@ class HabitProvider extends ChangeNotifier {
     _repository.clearTimerState();
   }
 
-  // COMPLETE TIMER
+  // ==================== COMPLETE TIMER ====================
 
   void _completeTimer() {
     if (_isSavingSession) return;
@@ -492,7 +616,7 @@ class HabitProvider extends ChangeNotifier {
     _saveCompletedSession();
   }
 
-  // SAVE COMPLETED SESSION
+  // ==================== SAVE COMPLETED SESSION ====================
 
   Future<void> _saveCompletedSession() async {
     if (_isSavingSession) return;
@@ -520,6 +644,10 @@ class HabitProvider extends ChangeNotifier {
 
       await _repository.clearTimerState();
 
+      // CẬP NHẬT LỊCH SỬ
+      await loadSessionHistory();
+
+      // CẬP NHẬT THỐNG KÊ
       await loadStatistics();
 
       debugPrint('Study session saved successfully.');
@@ -531,7 +659,7 @@ class HabitProvider extends ChangeNotifier {
     }
   }
 
-  // DISPOSE
+  // ==================== DISPOSE ====================
 
   @override
   void dispose() {

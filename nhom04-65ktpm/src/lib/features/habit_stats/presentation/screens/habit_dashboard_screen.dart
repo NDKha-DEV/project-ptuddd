@@ -18,6 +18,20 @@ class _HabitDashboardScreenState
   int _dailyGoal = 30;
 
   @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      final provider = context.read<HabitProvider>();
+
+      provider.loadSessionHistory();
+      provider.loadStatistics();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
@@ -44,11 +58,14 @@ class _HabitDashboardScreenState
             ),
             actions: [
               IconButton(
-                icon: const Icon(Icons.calendar_month_outlined),
+                icon: const Icon(Icons.history),
+                tooltip: 'Lịch sử phiên học',
                 onPressed: () {
+                  provider.loadSessionHistory();
+
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Lịch học sẽ được bổ sung sau.'),
+                      content: Text('Đã làm mới lịch sử phiên học.'),
                     ),
                   );
                 },
@@ -196,8 +213,6 @@ class _HabitDashboardScreenState
 
               const SizedBox(height: 24),
 
-              // WEEKLY STUDY CHART - COMMIT 12
-
               _sectionTitle('Thống kê học tập 7 ngày'),
               const SizedBox(height: 12),
 
@@ -303,6 +318,15 @@ class _HabitDashboardScreenState
 
               const SizedBox(height: 24),
 
+              // STUDY SESSION HISTORY - MỤC 13
+
+              _sectionTitle('Lịch sử phiên học'),
+              const SizedBox(height: 12),
+
+              _sessionHistorySection(context, provider),
+
+              const SizedBox(height: 24),
+
               _sectionTitle('Nhật ký học tập'),
               const SizedBox(height: 12),
 
@@ -350,7 +374,359 @@ class _HabitDashboardScreenState
     );
   }
 
-  // WEEKLY CHART
+  // ==================== STUDY SESSION HISTORY ====================
+
+  Widget _sessionHistorySection(
+    BuildContext context,
+    HabitProvider provider,
+  ) {
+    final theme = Theme.of(context);
+
+    final sessions = provider.sessions;
+
+    final totalMinutes = provider.totalStudyMinutes;
+    final completedCount = provider.totalCompletedSessions;
+
+    return Column(
+      children: [
+        // TOTAL STATISTICS
+
+        Row(
+          children: [
+            Expanded(
+              child: _historyStatCard(
+                context,
+                icon: Icons.menu_book_outlined,
+                title: 'Phiên hoàn thành',
+                value: '$completedCount',
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _historyStatCard(
+                context,
+                icon: Icons.access_time,
+                title: 'Tổng thời gian',
+                value: _formatTotalMinutes(totalMinutes),
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 12),
+
+        // HISTORY LIST
+
+        Card(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Các phiên học gần đây',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: provider.isLoadingHistory
+                          ? null
+                          : provider.loadSessionHistory,
+                      icon: const Icon(Icons.refresh),
+                      tooltip: 'Làm mới',
+                    ),
+                  ],
+                ),
+              ),
+
+              if (provider.isLoadingHistory &&
+                  sessions.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(),
+                )
+              else if (sessions.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.history,
+                        size: 52,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Chưa có lịch sử phiên học',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Hoàn thành một phiên học để lưu lại lịch sử.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                )
+              else
+                ...sessions.map(
+                  (session) {
+                    final dateText = DateFormat(
+                      'dd/MM/yyyy • HH:mm',
+                    ).format(session.startedAt);
+
+                    return Column(
+                      children: [
+                        const Divider(height: 1),
+
+                        ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
+
+                          leading: CircleAvatar(
+                            backgroundColor: session.isCompleted
+                                ? Colors.green.withValues(alpha: 0.12)
+                                : theme.colorScheme.surfaceContainerHighest,
+                            child: Icon(
+                              session.isCompleted
+                                  ? Icons.check_circle_outline
+                                  : Icons.timer_outlined,
+                              color: session.isCompleted
+                                  ? Colors.green
+                                  : theme.colorScheme.primary,
+                            ),
+                          ),
+
+                          title: Text(
+                            session.habitName.isNotEmpty
+                                ? session.habitName
+                                : 'Phiên học tập',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                              children: [
+                                Text(dateText),
+                                const SizedBox(height: 4),
+                                Text(
+                                  session.isCompleted
+                                      ? 'Đã hoàn thành • ${session.durationMinutes} phút'
+                                      : 'Chưa hoàn thành • ${session.durationMinutes} phút',
+                                  style: TextStyle(
+                                    color: session.isCompleted
+                                        ? Colors.green
+                                        : theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          trailing: IconButton(
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              color: Colors.redAccent,
+                            ),
+                            tooltip: 'Xóa phiên học',
+                            onPressed: () {
+                              _confirmDeleteSession(
+                                context,
+                                provider,
+                                session.id,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+
+              if (sessions.isNotEmpty)
+                const Divider(height: 1),
+
+              if (sessions.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: TextButton.icon(
+                      onPressed: () {
+                        _confirmClearHistory(context, provider);
+                      },
+                      icon: const Icon(
+                        Icons.delete_sweep_outlined,
+                      ),
+                      label: const Text('Xóa toàn bộ lịch sử'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.redAccent,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==================== HISTORY STAT CARD ====================
+
+  Widget _historyStatCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String value,
+  }) {
+    final theme = Theme.of(context);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Icon(
+              icon,
+              color: theme.colorScheme.primary,
+              size: 28,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ==================== FORMAT TOTAL TIME ====================
+
+  String _formatTotalMinutes(int minutes) {
+    final hours = minutes ~/ 60;
+    final remainingMinutes = minutes % 60;
+
+    if (hours == 0) {
+      return '$remainingMinutes phút';
+    }
+
+    if (remainingMinutes == 0) {
+      return '$hours giờ';
+    }
+
+    return '$hours giờ $remainingMinutes phút';
+  }
+
+  // ==================== DELETE ONE SESSION ====================
+
+  Future<void> _confirmDeleteSession(
+    BuildContext context,
+    HabitProvider provider,
+    String sessionId,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Xóa phiên học?'),
+          content: const Text(
+            'Bạn có chắc chắn muốn xóa phiên học này không?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red,
+              ),
+              child: const Text('Xóa'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && context.mounted) {
+      await provider.deleteStudySession(sessionId);
+    }
+  }
+
+  // ==================== CLEAR HISTORY ====================
+
+  Future<void> _confirmClearHistory(
+    BuildContext context,
+    HabitProvider provider,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Xóa toàn bộ lịch sử?'),
+          content: const Text(
+            'Toàn bộ lịch sử phiên học sẽ bị xóa. '
+            'Bạn không thể khôi phục dữ liệu sau thao tác này.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red,
+              ),
+              child: const Text('Xóa tất cả'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && context.mounted) {
+      await provider.clearStudyHistory();
+    }
+  }
+
+  // ==================== WEEKLY CHART ====================
 
   Widget _weeklyChart(
     BuildContext context,
@@ -516,6 +892,8 @@ class _HabitDashboardScreenState
       ),
     );
   }
+
+  // ==================== COMMON WIDGETS ====================
 
   Widget _sectionTitle(String title) {
     return Text(
