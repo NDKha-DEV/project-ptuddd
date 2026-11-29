@@ -10,6 +10,10 @@ import 'package:tlu_b1_daily/app.dart';
 import 'package:tlu_b1_daily/features/auth/presentation/providers/auth_provider.dart';
 import 'package:tlu_b1_daily/features/learning_path/data/repositories/learning_path_repository.dart';
 import 'package:tlu_b1_daily/features/learning_path/presentation/providers/learning_path_provider.dart';
+import 'package:tlu_b1_daily/features/profile/data/repositories/profile_repository.dart';
+import 'package:tlu_b1_daily/features/profile/presentation/providers/profile_provider.dart';
+import 'package:tlu_b1_daily/features/profile/presentation/screens/profile_screen.dart';
+import 'package:tlu_b1_daily/features/profile/presentation/screens/settings_screen.dart';
 
 Session _session(String uid) {
   final user = User(
@@ -31,21 +35,36 @@ Session _session(String uid) {
 Widget _buildApp(AuthProvider auth) => MultiProvider(
   providers: [
     ChangeNotifierProvider(create: (_) => auth),
-    ChangeNotifierProxyProvider<AuthProvider, LearningPathProvider>(
-      create: (_) => LearningPathProvider(
-        repository: LearningPathRepository(supabaseReady: false),
-      ),
-      update: (_, auth, pathProvider) {
-        final provider =
-            pathProvider ??
-            LearningPathProvider(
-              repository: LearningPathRepository(supabaseReady: false),
-            );
-        Future.microtask(() => provider.syncUid(auth.uid));
-        return provider;
-      },
-    ),
-  ],
+        ChangeNotifierProxyProvider<AuthProvider, LearningPathProvider>(
+          create: (_) => LearningPathProvider(
+            repository: LearningPathRepository(supabaseReady: false),
+          ),
+          update: (_, auth, pathProvider) {
+            final provider =
+                pathProvider ??
+                LearningPathProvider(
+                  repository: LearningPathRepository(supabaseReady: false),
+                );
+            Future.microtask(() => provider.syncUid(auth.uid));
+            return provider;
+          },
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ProfileProvider>(
+          create: (_) => ProfileProvider(
+            profileRepository: ProfileRepository(supabaseReady: false),
+          ),
+          update: (_, auth, profileProvider) {
+            final provider =
+                profileProvider ??
+                ProfileProvider(
+                  profileRepository: ProfileRepository(supabaseReady: false),
+                );
+            Future.microtask(() => provider.syncUid(auth.uid));
+            return provider;
+          },
+        ),
+      ],
+
   child: const TluB1DailyApp(),
 );
 
@@ -63,7 +82,7 @@ void main() {
 
     expect(find.text('TLU B1 Daily'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Tiếp tục với Google'), findsOneWidget);
     expect(find.text('Chưa có tài khoản?'), findsOneWidget);
   });
 
@@ -112,9 +131,64 @@ void main() {
 
     await tester.tap(find.text('Cá nhân'));
     await tester.pumpAndSettle();
-    expect(find.text('M1 - Nền tảng và tài khoản'), findsOneWidget);
+    expect(find.byType(SettingsScreen), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('open-profile')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileScreen), findsOneWidget);
   });
 
+  testWidgets('Login có entry Forgot Password và quay lại được', (
+    tester,
+  ) async {
+    final auth = AuthProvider(supabaseReady: false);
+    await auth.initialize();
+
+    await tester.pumpWidget(_buildApp(auth));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Quên mật khẩu?'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Khôi phục mật khẩu'), findsOneWidget);
+    expect(find.byType(TextFormField), findsOneWidget);
+
+    await tester.tap(find.text('Đăng nhập'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chào mừng trở lại'), findsOneWidget);
+  });
+
+  testWidgets('Recovery state mở Reset Password và không gây redirect loop', (
+    tester,
+  ) async {
+    final controller = StreamController<AuthState>();
+    final auth = AuthProvider(
+      supabaseReady: false,
+      authStateStream: controller.stream,
+    );
+    await auth.initialize();
+
+    controller.add(
+      AuthState(AuthChangeEvent.passwordRecovery, _session('recovery-uid')),
+    );
+    await tester.pump();
+
+    await tester.pumpWidget(_buildApp(auth));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đặt mật khẩu mới'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('M5 - Thói quen và thống kê tiến độ'), findsNothing);
+
+    controller.add(AuthState(AuthChangeEvent.signedOut, null));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Khôi phục mật khẩu'), findsOneWidget);
+    expect(find.text('Đặt mật khẩu mới'), findsNothing);
+    await controller.close();
+  });
   testWidgets(
     'Luồng M4 đầy đủ qua GoRouter với session Supabase: Khảo sát -> Lộ trình -> Tour tiếng Anh',
     (tester) async {

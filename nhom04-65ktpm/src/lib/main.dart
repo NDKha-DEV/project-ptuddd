@@ -6,6 +6,8 @@ import 'core/services/supabase_bootstrap.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/learning_path/data/repositories/learning_path_repository.dart';
 import 'features/learning_path/presentation/providers/learning_path_provider.dart';
+import 'features/profile/data/repositories/profile_repository.dart';
+import 'features/profile/presentation/providers/profile_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +28,22 @@ Future<void> main() async {
                 pathProvider ??
                 LearningPathProvider(
                   repository: LearningPathRepository(
+                    supabaseReady: supabaseReady,
+                  ),
+                );
+            Future.microtask(() => provider.syncUid(auth.uid));
+            return provider;
+          },
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ProfileProvider>(
+          create: (_) => ProfileProvider(
+            profileRepository: ProfileRepository(supabaseReady: supabaseReady),
+          ),
+          update: (_, auth, profileProvider) {
+            final provider =
+                profileProvider ??
+                ProfileProvider(
+                  profileRepository: ProfileRepository(
                     supabaseReady: supabaseReady,
                   ),
                 );
