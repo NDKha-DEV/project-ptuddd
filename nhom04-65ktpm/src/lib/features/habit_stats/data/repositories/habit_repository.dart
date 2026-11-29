@@ -35,8 +35,24 @@ class HabitRepository {
   Future<void> saveHabit(HabitModel habit) async {
     final habits = await getHabits();
 
+    // Thêm mới hoặc cập nhật thói quen.
     habits.removeWhere((item) => item.id == habit.id);
     habits.add(habit);
+
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString(
+      _habitsKey,
+      jsonEncode(habits.map((item) => item.toMap()).toList()),
+    );
+  }
+
+  // DELETE HABIT
+
+  Future<void> deleteHabit(String habitId) async {
+    final habits = await getHabits();
+
+    habits.removeWhere((habit) => habit.id == habitId);
 
     final prefs = await SharedPreferences.getInstance();
 
@@ -70,7 +86,6 @@ class HabitRepository {
   Future<void> saveSession(StudySessionModel session) async {
     final sessions = await getSessions();
 
-    // Tránh lưu trùng phiên học.
     if (sessions.any((item) => item.id == session.id)) {
       return;
     }
