@@ -1,4 +1,5 @@
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,96 +12,180 @@ class HabitRepository {
   static const String _sessionsKey = 'm5_study_sessions';
   static const String _timerStateKey = 'm5_study_timer_state';
 
-  // HABITS
+  // Đảm bảo các thao tác ghi dữ liệu được thực hiện tuần tự.
+  Future<void> _writeQueue = Future<void>.value();
+
+  Future<T> _withWriteLock<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+
+    _writeQueue = _writeQueue.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+
+    return completer.future;
+  }
+
+  // ==================== HABITS ====================
 
   Future<List<HabitModel>> getHabits() async {
     final prefs = await SharedPreferences.getInstance();
     final data = prefs.getString(_habitsKey);
 
-    if (data == null) return [];
+    if (data == null || data.isEmpty) return [];
 
     try {
-      final List<dynamic> decoded = jsonDecode(data);
+      final decoded = jsonDecode(data);
 
-      return decoded
-          .map((item) => HabitModel.fromMap(
+      if (decoded is! List) return [];
+
+      final List<HabitModel> habits = [];
+
+      for (final item in decoded) {
+        try {
+          if (item is Map) {
+            habits.add(
+              HabitModel.fromMap(
                 Map<String, dynamic>.from(item),
-              ))
-          .toList();
+              ),
+            );
+          }
+        } catch (_) {
+          // Bỏ qua phần tử lỗi, giữ lại dữ liệu hợp lệ.
+        }
+      }
+
+      return habits;
     } catch (_) {
       return [];
     }
   }
 
-  Future<void> saveHabit(HabitModel habit) async {
-    final habits = await getHabits();
+  Future<void> saveHabit(HabitModel habit) {
+    return _withWriteLock(() async {
+      final prefs = await SharedPreferences.getInstance();
+      final habits = await getHabits();
 
-    // Thêm mới hoặc cập nhật thói quen.
-    habits.removeWhere((item) => item.id == habit.id);
-    habits.add(habit);
+      final index = habits.indexWhere(
+        (item) => item.id == habit.id,
+      );
 
-    final prefs = await SharedPreferences.getInstance();
+      if (index != -1) {
+        habits[index] = habit;
+      } else {
+        habits.add(habit);
+      }
 
-    await prefs.setString(
-      _habitsKey,
-      jsonEncode(habits.map((item) => item.toMap()).toList()),
-    );
+      await prefs.setString(
+        _habitsKey,
+        jsonEncode(
+          habits.map((item) => item.toMap()).toList(),
+        ),
+      );
+    });
   }
 
-  // DELETE HABIT
+  Future<void> deleteHabit(String habitId) {
+    return _withWriteLock(() async {
+      final prefs = await SharedPreferences.getInstance();
+      final habits = await getHabits();
 
-  Future<void> deleteHabit(String habitId) async {
-    final habits = await getHabits();
+      habits.removeWhere(
+        (habit) => habit.id == habitId,
+      );
 
-    habits.removeWhere((habit) => habit.id == habitId);
-
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setString(
-      _habitsKey,
-      jsonEncode(habits.map((item) => item.toMap()).toList()),
-    );
+      await prefs.setString(
+        _habitsKey,
+        jsonEncode(
+          habits.map((item) => item.toMap()).toList(),
+        ),
+      );
+    });
   }
 
-  // STUDY SESSIONS
+  // ==================== STUDY SESSIONS ====================
 
   Future<List<StudySessionModel>> getSessions() async {
     final prefs = await SharedPreferences.getInstance();
     final data = prefs.getString(_sessionsKey);
 
-    if (data == null) return [];
+    if (data == null || data.isEmpty) return [];
 
     try {
-      final List<dynamic> decoded = jsonDecode(data);
+      final decoded = jsonDecode(data);
 
-      return decoded
-          .map((item) => StudySessionModel.fromMap(
+      if (decoded is! List) return [];
+
+      final List<StudySessionModel> sessions = [];
+
+      for (final item in decoded) {
+        try {
+          if (item is Map) {
+            sessions.add(
+              StudySessionModel.fromMap(
                 Map<String, dynamic>.from(item),
-              ))
-          .toList();
+              ),
+            );
+          }
+        } catch (_) {
+          // Không để một session lỗi làm mất toàn bộ lịch sử.
+        }
+      }
+
+      return sessions;
     } catch (_) {
       return [];
     }
   }
 
-  Future<void> saveSession(StudySessionModel session) async {
-    final sessions = await getSessions();
+  Future<void> saveSession(StudySessionModel session) {
+    return _withWriteLock(() async {
+      final prefs = await SharedPreferences.getInstance();
+      final sessions = await getSessions();
 
-    if (sessions.any((item) => item.id == session.id)) {
-      return;
-    }
+      // Tránh lưu trùng phiên học.
+      if (sessions.any((item) => item.id == session.id)) {
+        return;
+      }
 
-    sessions.add(session);
+      sessions.add(session);
 
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setString(
-      _sessionsKey,
-      jsonEncode(sessions.map((item) => item.toMap()).toList()),
-    );
+      await prefs.setString(
+        _sessionsKey,
+        jsonEncode(
+          sessions.map((item) => item.toMap()).toList(),
+        ),
+      );
+    });
   }
 
-  // TIMER STATE
+  // Cập nhật phiên học đã tồn tại.
+  Future<void> updateSession(StudySessionModel session) {
+    return _withWriteLock(() async {
+      final prefs = await SharedPreferences.getInstance();
+      final sessions = await getSessions();
+
+      final index = sessions.indexWhere(
+        (item) => item.id == session.id,
+      );
+
+      if (index == -1) return;
+
+      sessions[index] = session;
+
+      await prefs.setString(
+        _sessionsKey,
+        jsonEncode(
+          sessions.map((item) => item.toMap()).toList(),
+        ),
+      );
+    });
+  }
+
+  // ==================== TIMER STATE ====================
 
   Future<void> saveTimerState({
     required int selectedMinutes,
@@ -108,33 +193,69 @@ class HabitRepository {
     required bool wasRunning,
     DateTime? sessionStartedAt,
     DateTime? timerEndsAt,
-  }) async {
-    final prefs = await SharedPreferences.getInstance();
+  }) {
+    if (selectedMinutes <= 0 || remainingSeconds < 0) {
+      throw ArgumentError('Timer state không hợp lệ');
+    }
 
-    final state = {
-      'selectedMinutes': selectedMinutes,
-      'remainingSeconds': remainingSeconds,
-      'wasRunning': wasRunning,
-      'sessionStartedAt': sessionStartedAt?.toIso8601String(),
-      'timerEndsAt': timerEndsAt?.toIso8601String(),
-    };
+    return _withWriteLock(() async {
+      final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setString(
-      _timerStateKey,
-      jsonEncode(state),
-    );
+      final state = {
+        'selectedMinutes': selectedMinutes,
+        'remainingSeconds': remainingSeconds,
+        'wasRunning': wasRunning,
+        'sessionStartedAt': sessionStartedAt?.toIso8601String(),
+        'timerEndsAt': timerEndsAt?.toIso8601String(),
+      };
+
+      await prefs.setString(
+        _timerStateKey,
+        jsonEncode(state),
+      );
+    });
   }
 
   Future<Map<String, dynamic>?> getTimerState() async {
     final prefs = await SharedPreferences.getInstance();
     final data = prefs.getString(_timerStateKey);
 
-    if (data == null) return null;
+    if (data == null || data.isEmpty) return null;
 
     try {
-      return Map<String, dynamic>.from(
-        jsonDecode(data) as Map,
-      );
+      final decoded = jsonDecode(data);
+
+      if (decoded is! Map) {
+        await clearTimerState();
+        return null;
+      }
+
+      final state = Map<String, dynamic>.from(decoded);
+
+      final selectedMinutes = state['selectedMinutes'];
+      final remainingSeconds = state['remainingSeconds'];
+      final wasRunning = state['wasRunning'];
+
+      if (selectedMinutes is! int ||
+          selectedMinutes <= 0 ||
+          remainingSeconds is! int ||
+          remainingSeconds < 0 ||
+          wasRunning is! bool) {
+        await clearTimerState();
+        return null;
+      }
+
+      for (final key in ['sessionStartedAt', 'timerEndsAt']) {
+        final value = state[key];
+
+        if (value != null &&
+            (value is! String || DateTime.tryParse(value) == null)) {
+          await clearTimerState();
+          return null;
+        }
+      }
+
+      return state;
     } catch (_) {
       await clearTimerState();
       return null;
@@ -143,6 +264,7 @@ class HabitRepository {
 
   Future<void> clearTimerState() async {
     final prefs = await SharedPreferences.getInstance();
+
     await prefs.remove(_timerStateKey);
   }
 }
