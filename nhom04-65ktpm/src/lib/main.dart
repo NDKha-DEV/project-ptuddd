@@ -57,13 +57,6 @@ Future<void> main() async {
             return provider;
           },
         ),
-        ChangeNotifierProvider(
-          create: (_) => HabitProvider(HabitRepository())
-            ..restoreTimerState()
-            ..loadStatistics(),
-        ),
-        ChangeNotifierProvider(create: (_) => MaterialsProvider()),
-        ChangeNotifierProvider(create: (_) => ExercisesProvider()),
         ChangeNotifierProxyProvider<AuthProvider, AttemptHistoryProvider>(
           create: (_) => AttemptHistoryProvider(
             repository: AttemptRepository(supabaseReady: supabaseReady),
@@ -78,6 +71,38 @@ Future<void> main() async {
             return provider;
           },
         ),
+        ChangeNotifierProxyProvider3<
+          AuthProvider,
+          ProfileProvider,
+          AttemptHistoryProvider,
+          HabitProvider
+        >(
+          create: (_) =>
+              HabitProvider(HabitRepository(supabaseReady: supabaseReady))
+                ..restoreTimerState()
+                ..loadStatistics(),
+          update: (_, auth, profile, history, habitProvider) {
+            final provider =
+                habitProvider ??
+                HabitProvider(HabitRepository(supabaseReady: supabaseReady));
+            final goalMinutes = profile.profile?.dailyGoalMinutes;
+            final attempts = history.attempts;
+            final uid = auth.uid;
+            Future.microtask(() async {
+              provider.syncDailyGoalFromProfile(
+                goalMinutes,
+                onSaveToProfile: (minutes) async {
+                  await profile.updateProfile({'daily_goal_minutes': minutes});
+                },
+              );
+              provider.updateExternalAttempts(attempts);
+              await provider.syncUid(uid);
+            });
+            return provider;
+          },
+        ),
+        ChangeNotifierProvider(create: (_) => MaterialsProvider()),
+        ChangeNotifierProvider(create: (_) => ExercisesProvider()),
       ],
       child: const TluB1DailyApp(),
     ),
