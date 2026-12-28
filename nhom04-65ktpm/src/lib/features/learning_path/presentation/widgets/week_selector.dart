@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../data/models/learning_path_model.dart';
 
 /// Thanh cuộn ngang chọn tuần trong lộ trình học tập.
@@ -23,13 +24,14 @@ class WeekSelector extends StatelessWidget {
 
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final success = AppTheme.successColor(context);
 
     return SizedBox(
-      height: 68,
+      height: 86,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: weeks.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final week = weeks[index];
           final isSelected = week.weekNumber == selectedWeekNumber;
@@ -37,72 +39,96 @@ class WeekSelector extends StatelessWidget {
           final percent = (week.completionRate * 100).round();
 
           final backgroundColor = isSelected
-              ? scheme.primaryContainer
-              : scheme.surfaceContainerLow;
+              ? scheme.primary
+              : scheme.surface;
           final borderColor = isSelected
               ? scheme.primary
               : isCurrent
-              ? scheme.outline
+              ? scheme.primary.withValues(alpha: 0.55)
               : scheme.outlineVariant;
-          final foregroundColor = isSelected
-              ? scheme.onPrimaryContainer
-              : scheme.onSurface;
+          final titleColor = isSelected ? scheme.onPrimary : scheme.onSurface;
+          final subColor = isSelected
+              ? scheme.onPrimary.withValues(alpha: 0.85)
+              : scheme.onSurfaceVariant;
 
-          return InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => onWeekSelected(week.weekNumber),
-            child: Container(
-              constraints: const BoxConstraints(minWidth: 104),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: backgroundColor,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: borderColor,
-                  width: isSelected ? 1.5 : 1,
+          return Material(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => onWeekSelected(week.weekNumber),
+              child: Container(
+                width: 112,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
                 ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Tuần ${week.weekNumber}',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: foregroundColor,
-                          fontWeight: FontWeight.w700,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: borderColor,
+                    width: isSelected ? 1.5 : 1,
+                  ),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Tuần ${week.weekNumber}',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: titleColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                      if (week.isCompleted) ...[
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.check_circle,
-                          size: 15,
-                          color: Colors.green.shade700,
-                        ),
-                      ] else if (isCurrent) ...[
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.radio_button_checked,
-                          size: 13,
-                          color: scheme.primary,
-                        ),
+                        if (week.isCompleted)
+                          Icon(
+                            Icons.check_circle_rounded,
+                            size: 16,
+                            color: isSelected ? scheme.onPrimary : success,
+                          )
+                        else if (isCurrent)
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? scheme.onPrimary
+                                  : scheme.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                       ],
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    week.isCompleted ? 'Hoàn thành' : '$percent% xong',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isSelected
-                          ? scheme.onPrimaryContainer
-                          : scheme.onSurfaceVariant,
                     ),
-                  ),
-                ],
+                    Text(
+                      week.isCompleted ? 'Hoàn thành' : '$percent% xong',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: subColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: week.completionRate.clamp(0.0, 1.0),
+                        minHeight: 4,
+                        color: isSelected
+                            ? scheme.onPrimary
+                            : week.isCompleted
+                            ? success
+                            : scheme.primary,
+                        backgroundColor: isSelected
+                            ? scheme.onPrimary.withValues(alpha: 0.25)
+                            : scheme.surfaceContainerHighest,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           );

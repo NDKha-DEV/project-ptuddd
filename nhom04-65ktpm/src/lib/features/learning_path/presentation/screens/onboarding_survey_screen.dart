@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../data/models/assessment_result_model.dart';
 import '../../data/models/skill_scores.dart';
 import '../../domain/services/learning_path_generator.dart';
@@ -94,13 +95,22 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
     final questions = provider.miniDiagnosticQuestions;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final stepTwoFraction = questions.isEmpty
+        ? 1.0
+        : 0.5 + 0.5 * (_quizAnswers.length / questions.length);
+    final progressValue = _step == 0 ? 0.5 : stepTwoFraction.clamp(0.5, 1.0);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Khảo sát đầu vào B1')),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: scheme.outlineVariant),
+              ),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -117,10 +127,21 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
                         ),
                       ),
                     ),
-                    Text(
-                      _step == 0 ? '50%' : '100%',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '${(progressValue * 100).round()}%',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -129,8 +150,8 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(999),
                   child: LinearProgressIndicator(
-                    value: _step == 0 ? 0.5 : 1.0,
-                    minHeight: 8,
+                    value: progressValue,
+                    minHeight: 7,
                   ),
                 ),
               ],
@@ -138,19 +159,32 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
           ),
           if (provider.errorMessage != null)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: MaterialBanner(
-                backgroundColor: scheme.errorContainer,
-                content: Text(
-                  provider.errorMessage!,
-                  style: TextStyle(color: scheme.onErrorContainer),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
                 ),
-                actions: [
-                  TextButton(
-                    onPressed: provider.clearError,
-                    child: const Text('Đóng'),
-                  ),
-                ],
+                decoration: BoxDecoration(
+                  color: scheme.errorContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.error_outline, color: scheme.onErrorContainer),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        provider.errorMessage!,
+                        style: TextStyle(color: scheme.onErrorContainer),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: provider.clearError,
+                      child: const Text('Đóng'),
+                    ),
+                  ],
+                ),
               ),
             ),
           Expanded(
@@ -171,69 +205,86 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
 
     return ListView(
       key: const ValueKey('survey_step_1'),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       children: [
         Card(
+          margin: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '1. Ngày dự kiến thi B1',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                _SectionHeader(
+                  icon: Icons.event_rounded,
+                  color: scheme.primary,
+                  title: '1. Ngày dự kiến thi B1',
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: scheme.outlineVariant),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              formattedExam,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: scheme.primary,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              daysUntil < 7
+                                  ? 'Chế độ ôn tập nước rút 7 ngày'
+                                  : 'Còn $daysUntil ngày (${(daysUntil / 7).ceil()} tuần)',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: isSaving ? null : _pickExamDate,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 40),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        icon: const Icon(
+                          Icons.calendar_month_outlined,
+                          size: 18,
+                        ),
+                        label: const Text('Chọn ngày'),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            formattedExam,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: scheme.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            daysUntil < 7
-                                ? 'Chế độ ôn tập nước rút 7 ngày'
-                                : 'Còn $daysUntil ngày (${(daysUntil / 7).ceil()} tuần)',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: isSaving ? null : _pickExamDate,
-                      icon: const Icon(Icons.calendar_month_outlined),
-                      label: const Text('Chọn ngày'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final weeks in const [4, 8, 12])
-                      ChoiceChip(
-                        label: Text('$weeks tuần'),
-                        selected: daysUntil == weeks * 7,
-                        onSelected: isSaving
-                            ? null
-                            : (_) => setState(
-                                () => _examDate = _today.add(
-                                  Duration(days: weeks * 7),
+                    for (final weeks in const [4, 8, 12]) ...[
+                      Expanded(
+                        child: ChoiceChip(
+                          label: Center(child: Text('$weeks tuần')),
+                          showCheckmark: false,
+                          selected: daysUntil == weeks * 7,
+                          onSelected: isSaving
+                              ? null
+                              : (_) => setState(
+                                  () => _examDate = _today.add(
+                                    Duration(days: weeks * 7),
+                                  ),
                                 ),
-                              ),
+                        ),
                       ),
+                      if (weeks != 12) const SizedBox(width: 8),
+                    ],
                   ],
                 ),
               ],
@@ -242,37 +293,47 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
         ),
         const SizedBox(height: 12),
         Card(
+          margin: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '2. Quỹ thời gian học mỗi ngày',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                _SectionHeader(
+                  icon: Icons.timer_outlined,
+                  color: AppTheme.infoColor(context),
+                  title: '2. Quỹ thời gian học mỗi ngày',
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   'Mỗi ngày lộ trình sẽ đóng gói nhiệm vụ vừa khít quỹ thời gian này.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                Row(
                   children: [
-                    for (final minutes in AppConstants.dailyMinuteOptions)
-                      ChoiceChip(
-                        label: Text('$minutes phút/ngày'),
-                        selected: _dailyMinutes == minutes,
-                        onSelected: isSaving
-                            ? null
-                            : (_) => setState(() => _dailyMinutes = minutes),
+                    for (final minutes in AppConstants.dailyMinuteOptions) ...[
+                      Expanded(
+                        child: ChoiceChip(
+                          label: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('$minutes phút/ngày'),
+                            ),
+                          ),
+                          labelPadding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                          ),
+                          showCheckmark: false,
+                          selected: _dailyMinutes == minutes,
+                          onSelected: isSaving
+                              ? null
+                              : (_) => setState(() => _dailyMinutes = minutes),
+                        ),
                       ),
+                      if (minutes != AppConstants.dailyMinuteOptions.last)
+                        const SizedBox(width: 8),
+                    ],
                   ],
                 ),
               ],
@@ -281,25 +342,23 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
         ),
         const SizedBox(height: 12),
         Card(
+          margin: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '3. Tự đánh giá mức tự tin 4 kỹ năng (1–5)',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                _SectionHeader(
+                  icon: Icons.tune_rounded,
+                  color: AppTheme.warningColor(context),
+                  title: '3. Tự đánh giá mức tự tin 4 kỹ năng (1–5)',
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   '1: Rất yếu · 3: Trung bình · 5: Tự tin thi B1',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: theme.textTheme.bodySmall,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 for (final skill in SkillType.coreSkills) ...[
                   _ConfidenceSelectorRow(
                     skill: skill,
@@ -309,7 +368,7 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
                         setState(() => _confidenceLevels[skill] = level),
                   ),
                   if (skill != SkillType.coreSkills.last)
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                 ],
               ],
             ),
@@ -318,7 +377,7 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
         const SizedBox(height: 20),
         FilledButton.icon(
           onPressed: isSaving ? null : () => setState(() => _step = 1),
-          icon: const Icon(Icons.arrow_forward),
+          icon: const Icon(Icons.arrow_forward_rounded),
           label: const Text('Tiếp tục kiểm tra nhanh (10 câu)'),
         ),
         const SizedBox(height: 10),
@@ -346,28 +405,46 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
 
     return ListView(
       key: const ValueKey('survey_step_2'),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       children: [
-        Card(
-          color: scheme.primaryContainer.withValues(alpha: 0.45),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Mini Diagnostic (~5 phút)',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Trả lời nhanh 10 câu đại diện để hệ thống cân đối chính xác hơn giữa Nghe, Đọc, Viết và Nói.',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: scheme.primaryContainer.withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: scheme.primary.withValues(alpha: 0.25),
             ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.quiz_outlined, color: scheme.primary, size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Mini Diagnostic (~5 phút)',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Trả lời nhanh 10 câu đại diện để hệ thống cân đối chính xác hơn giữa Nghe, Đọc, Viết và Nói.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onPrimaryContainer.withValues(
+                          alpha: 0.85,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
@@ -392,7 +469,7 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
                   width: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.auto_awesome),
+              : const Icon(Icons.auto_awesome_rounded),
           label: const Text('Tạo lộ trình của tôi'),
         ),
         const SizedBox(height: 10),
@@ -418,6 +495,42 @@ class _OnboardingSurveyScreenState extends State<OnboardingSurveyScreen> {
   }
 }
 
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.icon,
+    required this.color,
+    required this.title,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(icon, size: 18, color: color),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _ConfidenceSelectorRow extends StatelessWidget {
   const _ConfidenceSelectorRow({
     required this.skill,
@@ -431,6 +544,14 @@ class _ConfidenceSelectorRow extends StatelessWidget {
   final bool enabled;
   final ValueChanged<int> onChanged;
 
+  IconData get _icon => switch (skill) {
+    SkillType.listening => Icons.headphones_rounded,
+    SkillType.reading => Icons.menu_book_rounded,
+    SkillType.writing => Icons.edit_note_rounded,
+    SkillType.speaking => Icons.record_voice_over_rounded,
+    SkillType.vocabulary => Icons.translate_rounded,
+  };
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -441,6 +562,8 @@ class _ConfidenceSelectorRow extends StatelessWidget {
       children: [
         Row(
           children: [
+            Icon(_icon, size: 17, color: scheme.primary),
+            const SizedBox(width: 7),
             Expanded(
               child: Text(
                 skill.labelVi,
@@ -449,22 +572,30 @@ class _ConfidenceSelectorRow extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
-              'Mức $value/5',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: scheme.primary,
-                fontWeight: FontWeight.w600,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                'Mức $value/5',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Row(
           children: [
             for (var level = 1; level <= 5; level++) ...[
               Expanded(
                 child: ChoiceChip(
                   label: Center(child: Text('$level')),
+                  labelPadding: EdgeInsets.zero,
                   selected: value == level,
                   showCheckmark: false,
                   onSelected: enabled ? (_) => onChanged(level) : null,
@@ -494,30 +625,44 @@ class _DiagnosticQuestionCard extends StatelessWidget {
   final bool enabled;
   final ValueChanged<int> onSelected;
 
+  static const _letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Text(
-                  'Câu $index',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'Câu $index',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
+                    horizontal: 9,
+                    vertical: 3,
                   ),
                   decoration: BoxDecoration(
                     color: scheme.secondaryContainer,
@@ -527,63 +672,84 @@ class _DiagnosticQuestionCard extends StatelessWidget {
                     question.skill.labelVi,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.onSecondaryContainer,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Text(
               question.prompt,
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             for (var i = 0; i < question.options.length; i++) ...[
               InkWell(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 onTap: enabled ? () => onSelected(i) : null,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 10,
+                    horizontal: 12,
+                    vertical: 11,
                   ),
                   decoration: BoxDecoration(
                     color: selectedOption == i
-                        ? scheme.primaryContainer.withValues(alpha: 0.55)
-                        : scheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(10),
+                        ? scheme.primaryContainer.withValues(alpha: 0.65)
+                        : scheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: selectedOption == i
                           ? scheme.primary
                           : scheme.outlineVariant,
+                      width: selectedOption == i ? 1.5 : 1,
                     ),
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        selectedOption == i
-                            ? Icons.radio_button_checked
-                            : Icons.radio_button_unchecked,
-                        size: 20,
-                        color: selectedOption == i
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
+                      Container(
+                        width: 26,
+                        height: 26,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: selectedOption == i
+                              ? scheme.primary
+                              : scheme.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: selectedOption == i
+                                ? scheme.primary
+                                : scheme.outlineVariant,
+                          ),
+                        ),
+                        child: Text(
+                          i < _letters.length ? _letters[i] : '${i + 1}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: selectedOption == i
+                                ? scheme.onPrimary
+                                : scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           question.options[i],
-                          style: theme.textTheme.bodyMedium,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: selectedOption == i
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              if (i < question.options.length - 1) const SizedBox(height: 6),
+              if (i < question.options.length - 1) const SizedBox(height: 8),
             ],
           ],
         ),

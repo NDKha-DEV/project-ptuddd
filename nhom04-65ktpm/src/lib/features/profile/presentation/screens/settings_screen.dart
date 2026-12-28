@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/profile_provider.dart';
 
@@ -142,18 +143,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Consumer2<AuthProvider, ProfileProvider>(
           builder: (context, auth, profile, _) {
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildAccountCard(auth, profile),
                   const SizedBox(height: 12),
                   _buildProfileEntry(),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
+                  _sectionLabel('Học tập & Nhắc nhở'),
+                  const SizedBox(height: 8),
                   _buildDailyGoalCard(profile),
                   const SizedBox(height: 12),
                   _buildReminderCard(),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
                   _buildLogoutCard(auth),
                 ],
               ),
@@ -164,53 +167,145 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildAccountCard(AuthProvider auth, ProfileProvider profile) {
-    final fullName =
-        profile.isLoading && !profile.hasProfile
-            ? 'Đang tải...'
-            : profile.profile?.fullName ?? 'Chưa cập nhật';
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.mail_outline),
-              title: const Text('Email'),
-              subtitle: Text(auth.user?.email ?? 'Chưa có thông tin'),
-            ),
-            const Divider(height: 1),
-            ListTile(
-              key: const Key('settings-full-name'),
-              leading: const Icon(Icons.badge_outlined),
-              title: const Text('Họ tên'),
-              subtitle: Text(fullName),
-            ),
-          ],
+  Widget _sectionLabel(String label) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        label,
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
   }
 
+  Widget _buildAccountCard(AuthProvider auth, ProfileProvider profile) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final fullName =
+        profile.isLoading && !profile.hasProfile
+            ? 'Đang tải...'
+            : profile.profile?.fullName ?? 'Chưa cập nhật';
+    final email = auth.user?.email ?? 'Chưa có thông tin';
+
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppTheme.heroGradient(context),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      padding: const EdgeInsets.all(18),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.35),
+                width: 1.5,
+              ),
+            ),
+            child: const Icon(
+              Icons.person_rounded,
+              color: Colors.white,
+              size: 28,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                KeyedSubtree(
+                  key: const Key('settings-full-name'),
+                  child: Text(
+                    fullName,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  email,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.88),
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (profile.profile?.studentClass != null ||
+                    profile.profile?.currentLevel != null) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      if (profile.profile?.studentClass != null)
+                        _HeaderPill(label: profile.profile!.studentClass!),
+                      if (profile.profile?.currentLevel != null)
+                        _HeaderPill(
+                          label: 'Trình độ ${profile.profile!.currentLevel!}',
+                        ),
+                    ],
+                  ),
+                ] else ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'Tài khoản TLU B1 Daily',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.onPrimary.withValues(alpha: 0.72),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildProfileEntry() {
+    final scheme = Theme.of(context).colorScheme;
     return Card(
+      margin: EdgeInsets.zero,
       child: ListTile(
         key: const Key('open-profile'),
-        leading: const Icon(Icons.person_outline),
-        title: const Text('Hồ sơ cá nhân'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: scheme.primaryContainer,
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Icon(Icons.badge_outlined, color: scheme.primary, size: 22),
+        ),
+        title: const Text(
+          'Hồ sơ cá nhân',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
         subtitle: const Text('Xem và chỉnh sửa thông tin sinh viên'),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const Icon(Icons.chevron_right_rounded),
         onTap: widget.onOpenProfile,
       ),
     );
   }
 
   Widget _buildDailyGoalCard(ProfileProvider provider) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final current = provider.profile?.dailyGoalMinutes;
-    final isCustom = current != null && !AppConstants.dailyMinuteOptions.contains(current);
+    final isCustom =
+        current != null && !AppConstants.dailyMinuteOptions.contains(current);
 
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -218,36 +313,62 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.flag_outlined),
-                const SizedBox(width: 8),
-                const Expanded(child: Text('Mục tiêu học mỗi ngày')),
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.flag_outlined,
+                    size: 20,
+                    color: scheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Mục tiêu học mỗi ngày',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Text(
               current == null
                   ? provider.isLoading
                       ? 'Đang tải...'
                       : 'Chưa có dữ liệu'
                   : isCustom
-                      ? 'Mục tiêu hiện tại: $current phút (ngoài lựa chọn)'
-                      : 'Mục tiêu hiện tại: $current phút',
-              style: Theme.of(context).textTheme.bodyMedium,
+                  ? 'Mục tiêu hiện tại: $current phút (ngoài lựa chọn)'
+                  : 'Mục tiêu hiện tại: $current phút',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
+            Row(
               children: [
-                for (final minutes in AppConstants.dailyMinuteOptions)
-                  ChoiceChip(
-                    key: Key('daily-goal-$minutes'),
-                    label: Text('$minutes phút'),
-                    selected: current == minutes,
-                    onSelected:
-                        provider.isSaving || provider.profile == null
-                            ? null
-                            : (_) => _setDailyGoal(provider, minutes),
+                for (final minutes in AppConstants.dailyMinuteOptions) ...[
+                  Expanded(
+                    child: ChoiceChip(
+                      key: Key('daily-goal-$minutes'),
+                      label: Center(child: Text('$minutes phút')),
+                      showCheckmark: false,
+                      selected: current == minutes,
+                      onSelected:
+                          provider.isSaving || provider.profile == null
+                              ? null
+                              : (_) => _setDailyGoal(provider, minutes),
+                    ),
                   ),
+                  if (minutes != AppConstants.dailyMinuteOptions.last)
+                    const SizedBox(width: 8),
+                ],
               ],
             ),
             if (provider.isSaving) ...[
@@ -258,7 +379,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 12),
               Text(
                 provider.errorMessage!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: TextStyle(color: scheme.error),
               ),
             ],
           ],
@@ -268,9 +389,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildReminderCard() {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final teal = AppTheme.infoColor(context);
     final canPickTime = _reminderEnabled && !_reminderLoading && _uid != null;
 
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -278,9 +403,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.notifications_none_outlined),
-                const SizedBox(width: 8),
-                const Expanded(child: Text('Giờ nhắc học')),
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: teal.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.notifications_none_rounded,
+                    size: 20,
+                    color: teal,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Giờ nhắc học',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
                 Switch(
                   key: const Key('reminder-switch'),
                   value: _reminderEnabled,
@@ -292,28 +436,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
             if (_reminderLoading)
-              const LinearProgressIndicator(minHeight: 2),
-            ListTile(
-              key: const Key('reminder-time-tile'),
-              contentPadding: EdgeInsets.zero,
-              enabled: canPickTime,
-              leading: const Icon(Icons.schedule_outlined),
-              title: const Text('Thời gian nhắc'),
-              subtitle: Text(
-                _reminderEnabled ? _formatTime(_reminderTime) : 'Nhắc học đang tắt',
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: LinearProgressIndicator(minHeight: 2),
               ),
-              trailing: const Icon(Icons.access_time),
-              onTap: canPickTime ? _pickReminderTime : null,
+            const SizedBox(height: 8),
+            Material(
+              color: scheme.surfaceContainerLow,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: scheme.outlineVariant),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                key: const Key('reminder-time-tile'),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                enabled: canPickTime,
+                leading: const Icon(Icons.schedule_outlined),
+                title: const Text('Thời gian nhắc'),
+                subtitle: Text(
+                  _reminderEnabled
+                      ? _formatTime(_reminderTime)
+                      : 'Nhắc học đang tắt',
+                  style: TextStyle(
+                    fontWeight:
+                        _reminderEnabled ? FontWeight.w700 : FontWeight.normal,
+                    color: _reminderEnabled ? scheme.primary : null,
+                  ),
+                ),
+                trailing: const Icon(Icons.access_time_rounded),
+                onTap: canPickTime ? _pickReminderTime : null,
+              ),
             ),
+            const SizedBox(height: 10),
             Text(
               'Đây chỉ là cấu hình giờ nhắc. Thông báo thực tế sẽ do M5 tích hợp.',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: theme.textTheme.bodySmall,
             ),
             if (_reminderError != null) ...[
               const SizedBox(height: 8),
               Text(
                 _reminderError!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: TextStyle(color: scheme.error),
               ),
               TextButton(
                 onPressed: _loadReminderSettings,
@@ -327,11 +491,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildLogoutCard(AuthProvider auth) {
+    final scheme = Theme.of(context).colorScheme;
     return Card(
+      margin: EdgeInsets.zero,
       child: ListTile(
         key: const Key('settings-sign-out'),
-        leading: const Icon(Icons.logout),
-        title: const Text('Đăng xuất'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        leading: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: scheme.errorContainer,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(
+            Icons.logout_rounded,
+            color: scheme.onErrorContainer,
+            size: 20,
+          ),
+        ),
+        title: Text(
+          'Đăng xuất',
+          style: TextStyle(
+            color: scheme.error,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        trailing: Icon(Icons.chevron_right_rounded, color: scheme.error),
         onTap: auth.signOut,
       ),
     );
@@ -365,5 +551,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return _defaultReminderTime;
     }
     return TimeOfDay(hour: hour, minute: minute);
+  }
+}
+
+class _HeaderPill extends StatelessWidget {
+  const _HeaderPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
   }
 }
