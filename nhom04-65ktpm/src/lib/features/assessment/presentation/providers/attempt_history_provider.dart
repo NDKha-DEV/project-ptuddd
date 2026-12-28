@@ -18,22 +18,44 @@ class AttemptHistoryProvider extends ChangeNotifier {
   List<ExerciseAttempt> _attempts = [];
   SkillStatsSummary _summary = SkillStatsSummary.fromAttempts(const []);
   bool _loaded = false;
+  bool _isLoading = false;
+  String? _error;
 
   List<ExerciseAttempt> get attempts => List.unmodifiable(_attempts);
   SkillStatsSummary get summary => _summary;
   bool get isLoaded => _loaded;
+  bool get isLoading => _isLoading;
+  String? get error => _error;
 
   /// Đổi người dùng thì tải lại lịch sử của người đó.
   Future<void> loadFor(String? uid) async {
     final next = (uid == null || uid.isEmpty) ? localUid : uid;
-    if (_loaded && next == _uid) return;
+    if (_loaded && next == _uid && _error == null) return;
     _uid = next;
-    _setAttempts(await _repository.loadAll(_uid));
+    _isLoading = true;
+    _error = null;
+    try {
+      final list = await _repository.loadAll(_uid);
+      _setAttempts(list);
+    } catch (e) {
+      _error = e.toString();
+      _loaded = true;
+      notifyListeners();
+    } finally {
+      _isLoading = false;
+    }
   }
 
   Future<void> add(ExerciseAttempt attempt) async {
-    await _repository.save(_uid, attempt);
-    _setAttempts([attempt, ..._attempts.where((a) => a.id != attempt.id)]);
+    _error = null;
+    try {
+      await _repository.save(_uid, attempt);
+      _setAttempts([attempt, ..._attempts.where((a) => a.id != attempt.id)]);
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> clear() async {

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -14,6 +13,7 @@ import 'features/habit_stats/data/repositories/habit_repository.dart';
 import 'features/habit_stats/presentation/providers/habit_provider.dart';
 import 'features/profile/data/repositories/profile_repository.dart';
 import 'features/profile/presentation/providers/profile_provider.dart';
+import 'features/assessment/data/repositories/attempt_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -65,8 +65,18 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => MaterialsProvider()),
         ChangeNotifierProvider(create: (_) => ExercisesProvider()),
         ChangeNotifierProxyProvider<AuthProvider, AttemptHistoryProvider>(
-          create: (_) => AttemptHistoryProvider(),
-          update: (_, auth, history) => history!..loadFor(auth.uid),
+          create: (_) => AttemptHistoryProvider(
+            repository: AttemptRepository(supabaseReady: supabaseReady),
+          ),
+          update: (_, auth, history) {
+            final provider =
+                history ??
+                AttemptHistoryProvider(
+                  repository: AttemptRepository(supabaseReady: supabaseReady),
+                );
+            Future.microtask(() => provider.loadFor(auth.uid));
+            return provider;
+          },
         ),
       ],
       child: const TluB1DailyApp(),

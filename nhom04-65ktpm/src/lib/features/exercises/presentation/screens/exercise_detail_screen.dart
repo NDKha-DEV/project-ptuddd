@@ -87,11 +87,22 @@ class _ExerciseRunnerState extends State<_ExerciseRunner> {
   ExerciseSession _newSession() =>
       ExerciseSession(widget.exercise)..addListener(_onSessionChanged);
 
-  void _onSessionChanged() {
+  Future<void> _onSessionChanged() async {
     final attempt = _session.attempt;
     if (_session.phase == SessionPhase.finished && attempt != null && !_saved) {
       _saved = true;
-      context.read<AttemptHistoryProvider>().add(attempt);
+      try {
+        await context.read<AttemptHistoryProvider>().add(attempt);
+      } catch (_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Không thể lưu kết quả lên máy chủ. Vui lòng kiểm tra kết nối mạng.',
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -350,10 +361,8 @@ class _HeroMetaPill extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
           ),
         ],
       ),
