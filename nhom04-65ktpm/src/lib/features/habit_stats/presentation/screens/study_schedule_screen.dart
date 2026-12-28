@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../providers/habit_provider.dart';
 import '../../data/models/study_session_model.dart';
 
@@ -69,11 +69,12 @@ class _StudyScheduleScreenState
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text(
           'Lịch học theo ngày',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.w700),
         ),
         centerTitle: true,
       ),
@@ -92,14 +93,11 @@ class _StudyScheduleScreenState
           return RefreshIndicator(
             onRefresh: provider.loadSessionHistory,
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
               children: [
                 // CALENDAR
                 Card(
-                  elevation: 1,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  margin: EdgeInsets.zero,
                   child: Padding(
                     padding: const EdgeInsets.all(8),
                     child: CalendarDatePicker(
@@ -115,7 +113,7 @@ class _StudyScheduleScreenState
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
 
                 // SELECTED DATE
                 Text(
@@ -123,83 +121,83 @@ class _StudyScheduleScreenState
                     'EEEE, dd/MM/yyyy',
                     'vi',
                   ).format(_selectedDate),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
 
                 // DAILY SUMMARY
-                Card(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primaryContainer,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.heroGradient(context),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        Icon(
+                  padding: const EdgeInsets.all(18),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: const Icon(
                           Icons.menu_book_rounded,
-                          size: 36,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onPrimaryContainer,
+                          size: 26,
+                          color: Colors.white,
                         ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Tổng thời gian học',
-                                style: TextStyle(fontSize: 14),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Tổng thời gian học',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.85),
                               ),
-                              const SizedBox(height: 5),
-                              Text(
-                                _formatDuration(totalMinutes),
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _formatDuration(totalMinutes),
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
                               ),
-                              Text(
-                                '${sessions.length} phiên học hoàn thành',
-                                style: const TextStyle(fontSize: 13),
+                            ),
+                            Text(
+                              '${sessions.length} phiên học hoàn thành',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.85),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
                 // SESSION LIST TITLE
-                const Text(
+                Text(
                   'Chi tiết phiên học',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
 
                 if (sessions.isEmpty)
                   _buildEmptyState()
                 else
                   ...sessions.map(_buildSessionCard),
-
-                const SizedBox(height: 24),
               ],
             ),
           );
@@ -209,39 +207,42 @@ class _StudyScheduleScreenState
   }
 
   Widget _buildEmptyState() {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Card(
-      elevation: 0,
-      color: Theme.of(context)
-          .colorScheme
-          .surfaceContainerHighest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: const Padding(
-        padding: EdgeInsets.symmetric(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
           vertical: 32,
           horizontal: 20,
         ),
         child: Column(
           children: [
-            Icon(
-              Icons.event_busy_rounded,
-              size: 52,
-              color: Colors.grey,
-            ),
-            SizedBox(height: 12),
-            Text(
-              'Chưa có phiên học',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHigh,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.event_busy_rounded,
+                size: 28,
+                color: scheme.onSurfaceVariant,
               ),
             ),
-            SizedBox(height: 6),
+            const SizedBox(height: 12),
+            Text(
+              'Chưa có phiên học',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
             Text(
               'Ngày này chưa có phiên học hoàn thành.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey),
+              style: theme.textTheme.bodySmall,
             ),
           ],
         ),
@@ -250,45 +251,50 @@ class _StudyScheduleScreenState
   }
 
   Widget _buildSessionCard(StudySessionModel session) {
+    final scheme = Theme.of(context).colorScheme;
+    final success = AppTheme.successColor(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
       child: ListTile(
-        contentPadding: const EdgeInsets.all(14),
-        leading: CircleAvatar(
-          backgroundColor:
-              Theme.of(context).colorScheme.primaryContainer,
-          child: const Icon(Icons.school_rounded),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 8,
+        ),
+        leading: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: scheme.primaryContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(Icons.school_rounded, color: scheme.primary),
         ),
         title: Text(
           session.habitName.isNotEmpty
               ? session.habitName
               : 'Phiên học tập trung',
           style: const TextStyle(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w700,
           ),
         ),
         subtitle: Padding(
-          padding: const EdgeInsets.only(top: 7),
+          padding: const EdgeInsets.only(top: 5),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Bắt đầu: ${DateFormat('HH:mm').format(session.startedAt)}',
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 3),
               Text(
                 'Thời lượng: ${_formatDuration(session.durationMinutes)}',
               ),
             ],
           ),
         ),
-        trailing: const Icon(
-          Icons.check_circle,
-          color: Colors.green,
+        trailing: Icon(
+          Icons.check_circle_rounded,
+          color: success,
         ),
       ),
     );

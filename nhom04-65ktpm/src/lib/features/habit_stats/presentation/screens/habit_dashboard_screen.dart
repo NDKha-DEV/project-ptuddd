@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../providers/habit_provider.dart';
 import 'study_schedule_screen.dart';
 
@@ -35,6 +35,7 @@ class _HabitDashboardScreenState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     return Consumer<HabitProvider>(
       builder: (context, provider, child) {
@@ -50,11 +51,11 @@ class _HabitDashboardScreenState
           appBar: AppBar(
             title: const Text(
               'Daily You',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(fontWeight: FontWeight.w800),
             ),
             actions: [
               IconButton(
-                icon: const Icon(Icons.history),
+                icon: const Icon(Icons.history_rounded),
                 tooltip: 'Lịch sử phiên học',
                 onPressed: () {
                   provider.loadSessionHistory();
@@ -72,45 +73,31 @@ class _HabitDashboardScreenState
           ),
 
           body: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
-              Text(
-                'Xin chào! 👋',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              _greetingBanner(context),
 
-              const SizedBox(height: 4),
+              const SizedBox(height: 18),
 
-              Text(
-                'Hãy duy trì thói quen học tiếng Anh B1 mỗi ngày.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              _sectionTitle('Mục tiêu hôm nay'),
-              const SizedBox(height: 12),
+              _sectionTitle(context, 'Mục tiêu hôm nay'),
+              const SizedBox(height: 10),
 
               _dailyGoalCard(context, provider),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-              _sectionTitle('Thói quen học tập'),
-              const SizedBox(height: 12),
+              _sectionTitle(context, 'Thói quen học tập'),
+              const SizedBox(height: 10),
 
               Row(
                 children: [
                   Expanded(
                     child: _statCard(
                       context,
-                      icon: Icons.local_fire_department,
+                      icon: Icons.local_fire_department_rounded,
                       title: 'Streak hiện tại',
                       value: '${provider.currentStreak} ngày',
-                      color: Colors.orange,
+                      color: AppTheme.orangeAccent(context),
                     ),
                   ),
 
@@ -119,72 +106,89 @@ class _HabitDashboardScreenState
                   Expanded(
                     child: _statCard(
                       context,
-                      icon: Icons.emoji_events_outlined,
+                      icon: Icons.emoji_events_rounded,
                       title: 'Kỷ lục',
                       value: '${provider.bestStreak} ngày',
-                      color: Colors.amber.shade800,
+                      color: AppTheme.warningColor(context),
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-              _sectionTitle('Thống kê học tập 7 ngày'),
-              const SizedBox(height: 12),
+              _sectionTitle(context, 'Thống kê học tập 7 ngày'),
+              const SizedBox(height: 10),
 
               _weeklyChart(context, provider),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-              _sectionTitle('Phiên học tập'),
-              const SizedBox(height: 12),
+              _sectionTitle(context, 'Phiên học tập'),
+              const SizedBox(height: 10),
 
               Card(
+                margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      Icon(
-                        Icons.timer_outlined,
-                        size: 48,
-                        color: theme.colorScheme.primary,
+                      Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          provider.isRunning
+                              ? Icons.hourglass_top_rounded
+                              : Icons.timer_outlined,
+                          size: 30,
+                          color: scheme.primary,
+                        ),
                       ),
 
                       const SizedBox(height: 12),
 
                       Text(
                         provider.formattedTime,
-                        style: theme.textTheme.headlineLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.2,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
 
                       const SizedBox(height: 16),
 
-                      SegmentedButton<int>(
-                        segments: const [
-                          ButtonSegment(
-                            value: 30,
-                            label: Text('30 phút'),
-                          ),
-                          ButtonSegment(
-                            value: 45,
-                            label: Text('45 phút'),
-                          ),
-                          ButtonSegment(
-                            value: 60,
-                            label: Text('60 phút'),
-                          ),
-                        ],
-                        selected: {provider.selectedMinutes},
-                        onSelectionChanged: canChangeDuration
-                            ? (values) {
-                                provider.selectDuration(
-                                  values.first,
-                                );
-                              }
-                            : null,
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<int>(
+                          segments: const [
+                            ButtonSegment(
+                              value: 30,
+                              label: Text('30 phút'),
+                            ),
+                            ButtonSegment(
+                              value: 45,
+                              label: Text('45 phút'),
+                            ),
+                            ButtonSegment(
+                              value: 60,
+                              label: Text('60 phút'),
+                            ),
+                          ],
+                          selected: {provider.selectedMinutes},
+                          showSelectedIcon: false,
+                          onSelectionChanged: canChangeDuration
+                              ? (values) {
+                                  provider.selectDuration(
+                                    values.first,
+                                  );
+                                }
+                              : null,
+                        ),
                       ),
 
                       const SizedBox(height: 16),
@@ -204,8 +208,8 @@ class _HabitDashboardScreenState
 
                               icon: Icon(
                                 provider.isRunning
-                                    ? Icons.pause
-                                    : Icons.play_arrow,
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
                               ),
 
                               label: Text(
@@ -221,13 +225,13 @@ class _HabitDashboardScreenState
                             ),
                           ),
 
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 10),
 
                           IconButton.outlined(
                             onPressed: isBusy
                                 ? null
                                 : provider.resetTimer,
-                            icon: const Icon(Icons.refresh),
+                            icon: const Icon(Icons.refresh_rounded),
                             tooltip: 'Đặt lại',
                           ),
                         ],
@@ -237,45 +241,52 @@ class _HabitDashboardScreenState
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-              _sectionTitle('Lịch sử phiên học'),
-              const SizedBox(height: 12),
+              _sectionTitle(context, 'Lịch sử phiên học'),
+              const SizedBox(height: 10),
 
               _sessionHistorySection(context, provider),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 20),
 
-              _sectionTitle('Lịch học theo ngày'),
-              const SizedBox(height: 12),
+              _sectionTitle(context, 'Lịch học theo ngày'),
+              const SizedBox(height: 10),
 
               Card(
+                margin: EdgeInsets.zero,
                 child: ListTile(
-                  contentPadding: const EdgeInsets.all(16),
-                  leading: CircleAvatar(
-                    radius: 25,
-                    backgroundColor:
-                        theme.colorScheme.primaryContainer,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  leading: Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
                     child: Icon(
                       Icons.calendar_month_rounded,
-                      size: 28,
-                      color: theme.colorScheme.primary,
+                      size: 24,
+                      color: scheme.primary,
                     ),
                   ),
                   title: const Text(
                     'Xem lịch học',
                     style: TextStyle(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   subtitle: const Padding(
-                    padding: EdgeInsets.only(top: 6),
+                    padding: EdgeInsets.only(top: 4),
                     child: Text(
                       'Xem phiên học, thời gian và tổng thời lượng '
                       'theo từng ngày.',
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () {
                     Navigator.push(
                       context,
@@ -288,23 +299,42 @@ class _HabitDashboardScreenState
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-              _sectionTitle('Nhật ký học tập'),
-              const SizedBox(height: 12),
+              _sectionTitle(context, 'Nhật ký học tập'),
+              const SizedBox(height: 10),
 
               Card(
+                margin: EdgeInsets.zero,
                 child: ListTile(
-                  leading: Icon(
-                    Icons.edit_note,
-                    color: theme.colorScheme.primary,
-                    size: 32,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
                   ),
-                  title: const Text('Ghi lại buổi học hôm nay'),
-                  subtitle: const Text(
-                    'Lưu từ vựng mới và nội dung bạn đã học.',
+                  leading: Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: AppTheme.infoColor(context).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(
+                      Icons.edit_note_rounded,
+                      color: AppTheme.infoColor(context),
+                      size: 26,
+                    ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  title: const Text(
+                    'Ghi lại buổi học hôm nay',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: Text(
+                      'Lưu từ vựng mới và nội dung bạn đã học.',
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
@@ -317,23 +347,101 @@ class _HabitDashboardScreenState
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
               Center(
                 child: Text(
                   'TLU B1 Daily • '
                   '${DateFormat('dd/MM/yyyy').format(DateTime.now())}',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ),
-
-              const SizedBox(height: 16),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _greetingBanner(BuildContext context) {
+    final theme = Theme.of(context);
+    final todayLabel = DateFormat('dd/MM/yyyy').format(DateTime.now());
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: AppTheme.heroGradient(context),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'Hôm nay · $todayLabel',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Text(
+                      'Xin chào!',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.waving_hand_rounded,
+                      color: Color(0xFFFDE68A),
+                      size: 22,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Hãy duy trì thói quen học tiếng Anh B1 mỗi ngày.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.88),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(
+              Icons.auto_stories_rounded,
+              color: Colors.white,
+              size: 28,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -344,6 +452,8 @@ class _HabitDashboardScreenState
     HabitProvider provider,
   ) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final success = AppTheme.successColor(context);
 
     final goal = provider.dailyGoalMinutes;
     final studied = provider.studiedMinutesToday;
@@ -352,48 +462,42 @@ class _HabitDashboardScreenState
     const presets = [30, 45, 60];
 
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Thời gian mục tiêu',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Thời gian mục tiêu',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$goal phút/ngày',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  '$goal phút',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                ...presets.map((minutes) {
-                  return ChoiceChip(
-                    label: Text('$minutes phút'),
-                    selected: goal == minutes,
-                    onSelected: (_) {
-                      provider.setDailyStudyGoal(minutes);
-                    },
-                  );
-                }),
-
                 ActionChip(
-                  avatar: const Icon(Icons.edit, size: 18),
+                  avatar: Icon(
+                    Icons.edit_outlined,
+                    size: 16,
+                    color: scheme.primary,
+                  ),
                   label: const Text('Tùy chỉnh'),
                   onPressed: () {
                     _showCustomGoalDialog(context, provider);
@@ -402,16 +506,45 @@ class _HabitDashboardScreenState
               ],
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
+
+            Row(
+              children: [
+                for (final minutes in presets) ...[
+                  Expanded(
+                    child: ChoiceChip(
+                      label: Center(child: Text('$minutes phút')),
+                      showCheckmark: false,
+                      selected: goal == minutes,
+                      onSelected: (_) {
+                        provider.setDailyStudyGoal(minutes);
+                      },
+                    ),
+                  ),
+                  if (minutes != presets.last) const SizedBox(width: 8),
+                ],
+              ],
+            ),
+
+            const SizedBox(height: 18),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Tiến độ học tập'),
+                Text(
+                  'Tiến độ học tập',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 Text(
                   '$studied/$goal phút',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: provider.isDailyGoalCompleted
+                        ? success
+                        : scheme.primary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
@@ -420,34 +553,43 @@ class _HabitDashboardScreenState
             const SizedBox(height: 10),
 
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(999),
               child: LinearProgressIndicator(
                 value: progress,
-                minHeight: 12,
-                backgroundColor:
-                    theme.colorScheme.surfaceContainerHighest,
+                minHeight: 11,
+                color: provider.isDailyGoalCompleted ? success : scheme.primary,
+                backgroundColor: scheme.surfaceContainerHighest,
               ),
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
 
-            Text(
-              '${(progress * 100).round()}% hoàn thành mục tiêu',
-              style: theme.textTheme.bodySmall,
-            ),
-
-            const SizedBox(height: 8),
-
-            Text(
-              provider.isDailyGoalCompleted
-                  ? 'Chúc mừng! Bạn đã hoàn thành mục tiêu hôm nay 🎉'
-                  : 'Còn ${provider.remainingGoalMinutes} phút nữa để đạt mục tiêu.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: provider.isDailyGoalCompleted
-                    ? Colors.green
-                    : theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-              ),
+            Row(
+              children: [
+                Icon(
+                  provider.isDailyGoalCompleted
+                      ? Icons.celebration_rounded
+                      : Icons.track_changes_rounded,
+                  size: 16,
+                  color: provider.isDailyGoalCompleted
+                      ? success
+                      : scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    provider.isDailyGoalCompleted
+                        ? 'Chúc mừng! Bạn đã hoàn thành mục tiêu hôm nay (${(progress * 100).round()}%)'
+                        : '${(progress * 100).round()}% hoàn thành · Còn ${provider.remainingGoalMinutes} phút nữa để đạt mục tiêu.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: provider.isDailyGoalCompleted
+                          ? success
+                          : scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -480,7 +622,6 @@ class _HabitDashboardScreenState
               decoration: const InputDecoration(
                 labelText: 'Thời gian học',
                 suffixText: 'phút/ngày',
-                border: OutlineInputBorder(),
               ),
               validator: (value) {
                 final minutes = int.tryParse(value ?? '');
@@ -523,21 +664,23 @@ class _HabitDashboardScreenState
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(
           content: Text(
             'Đã cập nhật mục tiêu: $result phút/ngày.',
           ),
-      ),
-    );
+        ),
+      );
+    }
   }
-}
 
   Widget _sessionHistorySection(
     BuildContext context,
     HabitProvider provider,
   ) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final success = AppTheme.successColor(context);
 
     final sessions = provider.sessions;
 
@@ -551,7 +694,7 @@ class _HabitDashboardScreenState
             Expanded(
               child: _historyStatCard(
                 context,
-                icon: Icons.menu_book_outlined,
+                icon: Icons.menu_book_rounded,
                 title: 'Phiên hoàn thành',
                 value: '$completedCount',
               ),
@@ -560,7 +703,7 @@ class _HabitDashboardScreenState
             Expanded(
               child: _historyStatCard(
                 context,
-                icon: Icons.access_time,
+                icon: Icons.access_time_rounded,
                 title: 'Tổng thời gian',
                 value: _formatTotalMinutes(totalMinutes),
               ),
@@ -571,27 +714,25 @@ class _HabitDashboardScreenState
         const SizedBox(height: 12),
 
         Card(
+          margin: EdgeInsets.zero,
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Các phiên học gần đây',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     IconButton(
                       onPressed: provider.isLoadingHistory
                           ? null
                           : provider.loadSessionHistory,
-                      icon: const Icon(Icons.refresh),
+                      icon: const Icon(Icons.refresh_rounded),
                       tooltip: 'Làm mới',
                     ),
                   ],
@@ -609,18 +750,18 @@ class _HabitDashboardScreenState
                   child: Column(
                     children: [
                       Icon(
-                        Icons.history,
-                        size: 52,
-                        color: theme.colorScheme.onSurfaceVariant,
+                        Icons.history_rounded,
+                        size: 46,
+                        color: scheme.onSurfaceVariant,
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       const Text(
                         'Chưa có lịch sử phiên học',
                         style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
                         'Hoàn thành một phiên học để lưu lại lịch sử.',
                         textAlign: TextAlign.center,
@@ -641,20 +782,25 @@ class _HabitDashboardScreenState
 
                       ListTile(
                         contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
+                          horizontal: 14,
                           vertical: 6,
                         ),
-                        leading: CircleAvatar(
-                          backgroundColor: session.isCompleted
-                              ? Colors.green.withValues(alpha: 0.12)
-                              : theme.colorScheme.surfaceContainerHighest,
+                        leading: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: session.isCompleted
+                                ? success.withValues(alpha: 0.14)
+                                : scheme.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(11),
+                          ),
                           child: Icon(
                             session.isCompleted
-                                ? Icons.check_circle_outline
+                                ? Icons.check_circle_outline_rounded
                                 : Icons.timer_outlined,
                             color: session.isCompleted
-                                ? Colors.green
-                                : theme.colorScheme.primary,
+                                ? success
+                                : scheme.primary,
                           ),
                         ),
                         title: Text(
@@ -666,30 +812,31 @@ class _HabitDashboardScreenState
                           ),
                         ),
                         subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 5),
+                          padding: const EdgeInsets.only(top: 4),
                           child: Column(
                             crossAxisAlignment:
                                 CrossAxisAlignment.start,
                             children: [
                               Text(dateText),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 3),
                               Text(
                                 session.isCompleted
                                     ? 'Đã hoàn thành • ${session.durationMinutes} phút'
                                     : 'Chưa hoàn thành • ${session.durationMinutes} phút',
                                 style: TextStyle(
                                   color: session.isCompleted
-                                      ? Colors.green
-                                      : theme.colorScheme.onSurfaceVariant,
+                                      ? success
+                                      : scheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
                           ),
                         ),
                         trailing: IconButton(
-                          icon: const Icon(
-                            Icons.delete_outline,
-                            color: Colors.redAccent,
+                          icon: Icon(
+                            Icons.delete_outline_rounded,
+                            color: scheme.error,
                           ),
                           tooltip: 'Xóa phiên học',
                           onPressed: () {
@@ -705,12 +852,11 @@ class _HabitDashboardScreenState
                   );
                 }),
 
-              if (sessions.isNotEmpty)
-                const Divider(height: 1),
+              if (sessions.isNotEmpty) const Divider(height: 1),
 
               if (sessions.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(10),
                   child: SizedBox(
                     width: double.infinity,
                     child: TextButton.icon(
@@ -722,7 +868,7 @@ class _HabitDashboardScreenState
                       ),
                       label: const Text('Xóa toàn bộ lịch sử'),
                       style: TextButton.styleFrom(
-                        foregroundColor: Colors.redAccent,
+                        foregroundColor: scheme.error,
                       ),
                     ),
                   ),
@@ -741,22 +887,33 @@ class _HabitDashboardScreenState
     required String value,
   }) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Icon(
-              icon,
-              color: theme.colorScheme.primary,
-              size: 28,
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(
+                icon,
+                color: scheme.primary,
+                size: 22,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Text(
               value,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 4),
@@ -791,6 +948,7 @@ class _HabitDashboardScreenState
     HabitProvider provider,
     String sessionId,
   ) async {
+    final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -811,7 +969,8 @@ class _HabitDashboardScreenState
                 Navigator.pop(dialogContext, true);
               },
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.red,
+                backgroundColor: scheme.error,
+                foregroundColor: scheme.onError,
               ),
               child: const Text('Xóa'),
             ),
@@ -829,6 +988,7 @@ class _HabitDashboardScreenState
     BuildContext context,
     HabitProvider provider,
   ) async {
+    final scheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -850,7 +1010,8 @@ class _HabitDashboardScreenState
                 Navigator.pop(dialogContext, true);
               },
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.red,
+                backgroundColor: scheme.error,
+                foregroundColor: scheme.onError,
               ),
               child: const Text('Xóa tất cả'),
             ),
@@ -869,6 +1030,7 @@ class _HabitDashboardScreenState
     HabitProvider provider,
   ) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     final data = provider.studiedMinutesByDay;
     final entries = data.entries.toList();
@@ -884,6 +1046,7 @@ class _HabitDashboardScreenState
     final today = DateTime.now();
 
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -892,23 +1055,33 @@ class _HabitDashboardScreenState
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Thời gian học mỗi ngày',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                Text(
-                  '${provider.studiedMinutesThisWeek} phút tuần này',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${provider.studiedMinutesThisWeek} phút tuần này',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             if (entries.isEmpty)
               const SizedBox(
@@ -919,7 +1092,7 @@ class _HabitDashboardScreenState
               )
             else
               SizedBox(
-                height: 155,
+                height: 158,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: entries.map((entry) {
@@ -932,14 +1105,14 @@ class _HabitDashboardScreenState
                         date.day == today.day;
 
                     final barHeight = maxMinutes == 0
-                        ? 4.0
+                        ? 6.0
                         : (minutes / maxMinutes * 100)
-                            .clamp(4.0, 100.0);
+                            .clamp(6.0, 100.0);
 
                     return Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 3,
+                          horizontal: 4,
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
@@ -947,10 +1120,13 @@ class _HabitDashboardScreenState
                             Text(
                               '$minutes',
                               style: theme.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w700,
                                 color: isToday
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.onSurfaceVariant,
+                                    ? scheme.primary
+                                    : scheme.onSurfaceVariant,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
 
@@ -961,10 +1137,11 @@ class _HabitDashboardScreenState
                               width: double.infinity,
                               decoration: BoxDecoration(
                                 color: isToday
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.secondaryContainer,
+                                    ? scheme.primary
+                                    : scheme.primaryContainer,
                                 borderRadius: const BorderRadius.vertical(
                                   top: Radius.circular(8),
+                                  bottom: Radius.circular(3),
                                 ),
                               ),
                             ),
@@ -975,11 +1152,11 @@ class _HabitDashboardScreenState
                               DateFormat('dd/MM').format(date),
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: isToday
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.onSurfaceVariant,
+                                    ? scheme.primary
+                                    : scheme.onSurfaceVariant,
                                 fontWeight: isToday
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                               ),
                             ),
                           ],
@@ -990,7 +1167,7 @@ class _HabitDashboardScreenState
                 ),
               ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
 
             Row(
               children: [
@@ -998,7 +1175,7 @@ class _HabitDashboardScreenState
                   width: 10,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary,
+                    color: scheme.primary,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -1012,7 +1189,7 @@ class _HabitDashboardScreenState
                   width: 10,
                   height: 10,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
+                    color: scheme.primaryContainer,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -1029,12 +1206,11 @@ class _HabitDashboardScreenState
     );
   }
 
-  Widget _sectionTitle(String title) {
+  Widget _sectionTitle(BuildContext context, String title) {
     return Text(
       title,
-      style: const TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.bold,
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w800,
       ),
     );
   }
@@ -1046,24 +1222,34 @@ class _HabitDashboardScreenState
     required String value,
     required Color color,
   }) {
+    final theme = Theme.of(context);
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Icon(icon, color: color, size: 32),
-            const SizedBox(height: 8),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(height: 10),
             Text(
               value,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: theme.textTheme.bodySmall,
             ),
           ],
         ),

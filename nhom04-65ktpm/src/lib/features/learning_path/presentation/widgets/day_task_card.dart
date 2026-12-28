@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../data/models/daily_task_model.dart';
 import '../../data/models/learning_path_model.dart';
 import '../../data/models/skill_scores.dart';
@@ -40,12 +41,20 @@ class _DayTaskCardState extends State<DayTaskCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final success = AppTheme.successColor(context);
     final day = widget.day;
     final doneCount = day.tasks.where((task) => task.isCompleted).length;
 
+    final statusColor = day.isCompleted
+        ? success
+        : widget.isToday
+        ? scheme.primary
+        : scheme.onSurfaceVariant;
+
     return Card(
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         side: widget.isToday
             ? BorderSide(color: scheme.primary, width: 1.5)
             : BorderSide(color: scheme.outlineVariant),
@@ -53,23 +62,35 @@ class _DayTaskCardState extends State<DayTaskCard> {
       child: Column(
         children: [
           InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.vertical(
+              top: const Radius.circular(16),
+              bottom: Radius.circular(_expanded ? 0 : 16),
+            ),
             onTap: () => setState(() => _expanded = !_expanded),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               child: Row(
                 children: [
-                  Icon(
-                    day.isCompleted
-                        ? Icons.check_circle
-                        : widget.isToday
-                        ? Icons.today
-                        : Icons.calendar_today_outlined,
-                    color: day.isCompleted
-                        ? Colors.green.shade700
-                        : widget.isToday
-                        ? scheme.primary
-                        : scheme.onSurfaceVariant,
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: day.isCompleted
+                          ? success.withValues(alpha: 0.14)
+                          : widget.isToday
+                          ? scheme.primaryContainer
+                          : scheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      day.isCompleted
+                          ? Icons.check_circle_rounded
+                          : widget.isToday
+                          ? Icons.today_rounded
+                          : Icons.calendar_today_outlined,
+                      size: 20,
+                      color: statusColor,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -94,13 +115,13 @@ class _DayTaskCardState extends State<DayTaskCard> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: scheme.primaryContainer,
+                                  color: scheme.primary,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
                                   'Hôm nay',
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                    color: scheme.onPrimaryContainer,
+                                    color: scheme.onPrimary,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -118,7 +139,9 @@ class _DayTaskCardState extends State<DayTaskCard> {
                     ),
                   ),
                   Icon(
-                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    _expanded
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
                     color: scheme.onSurfaceVariant,
                   ),
                 ],
@@ -128,7 +151,7 @@ class _DayTaskCardState extends State<DayTaskCard> {
           if (_expanded) ...[
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
               child: Column(
                 children: [
                   for (var i = 0; i < day.tasks.length; i++) ...[
@@ -137,7 +160,7 @@ class _DayTaskCardState extends State<DayTaskCard> {
                       onToggle: () => widget.onToggleTask(day.tasks[i]),
                       onOpen: () => widget.onOpenTask(day.tasks[i]),
                     ),
-                    if (i < day.tasks.length - 1) const SizedBox(height: 8),
+                    if (i < day.tasks.length - 1) const SizedBox(height: 10),
                   ],
                 ],
               ),
@@ -166,13 +189,28 @@ class _DailyTaskTile extends StatelessWidget {
       case SkillType.listening:
         return scheme.primary;
       case SkillType.reading:
-        return Colors.teal.shade700;
+        return AppTheme.infoColor(context);
       case SkillType.writing:
-        return Colors.deepPurple.shade600;
+        return AppTheme.purpleAccent(context);
       case SkillType.speaking:
-        return Colors.orange.shade800;
+        return AppTheme.orangeAccent(context);
       case SkillType.vocabulary:
-        return Colors.indigo.shade600;
+        return AppTheme.indigoAccent(context);
+    }
+  }
+
+  IconData _skillIcon(SkillType skill) {
+    switch (skill) {
+      case SkillType.listening:
+        return Icons.headphones_rounded;
+      case SkillType.reading:
+        return Icons.menu_book_rounded;
+      case SkillType.writing:
+        return Icons.edit_note_rounded;
+      case SkillType.speaking:
+        return Icons.record_voice_over_rounded;
+      case SkillType.vocabulary:
+        return Icons.translate_rounded;
     }
   }
 
@@ -183,69 +221,99 @@ class _DailyTaskTile extends StatelessWidget {
     final badgeColor = _skillColor(context, task.skill);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(6, 10, 12, 10),
       decoration: BoxDecoration(
         color: task.isCompleted
-            ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
-            : scheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: scheme.outlineVariant),
+            ? scheme.surfaceContainer.withValues(alpha: 0.65)
+            : scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: task.isCompleted
+              ? scheme.outlineVariant.withValues(alpha: 0.7)
+              : scheme.outlineVariant,
+        ),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Checkbox(
-            value: task.isCompleted,
-            onChanged: (_) => onToggle(),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task.title,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    decoration: task.isCompleted
-                        ? TextDecoration.lineThrough
-                        : null,
-                    color: task.isCompleted
-                        ? scheme.onSurfaceVariant
-                        : scheme.onSurface,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Checkbox(
+                value: task.isCompleted,
+                onChanged: (_) => onToggle(),
+                visualDensity: VisualDensity.compact,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+              const SizedBox(width: 2),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    task.title,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      decoration: task.isCompleted
+                          ? TextDecoration.lineThrough
+                          : null,
+                      color: task.isCompleted
+                          ? scheme.onSurfaceVariant
+                          : scheme.onSurface,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    _MetaChip(
-                      label: task.skill.labelVi,
-                      color: badgeColor,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(left: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      _MetaChip(
+                        icon: _skillIcon(task.skill),
+                        label: task.skill.labelVi,
+                        color: badgeColor,
+                      ),
+                      _MetaChip(
+                        icon: Icons.schedule_rounded,
+                        label: '${task.estimatedMinutes}p',
+                        color: scheme.secondary,
+                      ),
+                      _MetaChip(
+                        label: task.targetModule == TargetModule.m2
+                            ? 'M2 Tài liệu'
+                            : 'M3 Bài tập',
+                        color: scheme.tertiary,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.tonal(
+                  onPressed: onOpen,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
                     ),
-                    _MetaChip(
-                      label: '${task.estimatedMinutes}p',
-                      color: scheme.secondary,
+                    minimumSize: const Size(0, 36),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    _MetaChip(
-                      label: task.targetModule == TargetModule.m2
-                          ? 'M2 Tài liệu'
-                          : 'M3 Bài tập',
-                      color: scheme.tertiary,
-                    ),
-                  ],
+                  ),
+                  child: const Text('Học ngay'),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton.tonal(
-            onPressed: onOpen,
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              minimumSize: const Size(0, 36),
-            ),
-            child: const Text('Học ngay'),
           ),
         ],
       ),
@@ -254,25 +322,39 @@ class _DailyTaskTile extends StatelessWidget {
 }
 
 class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.label, required this.color});
+  const _MetaChip({
+    this.icon,
+    required this.label,
+    required this.color,
+  });
 
+  final IconData? icon;
   final String label;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: color),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

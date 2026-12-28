@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -195,49 +196,143 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildEmptyState(ProfileProvider provider) {
+    final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.person_off_outlined, size: 40),
-            const SizedBox(height: 8),
-            Text(
-              provider.uid == null
-                  ? 'Không có phiên đăng nhập.'
-                  : 'Chưa có hồ sơ.',
-              textAlign: TextAlign.center,
+        child: Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHigh,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.person_off_outlined,
+                    size: 30,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  provider.uid == null
+                      ? 'Không có phiên đăng nhập.'
+                      : 'Chưa có hồ sơ.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: provider.isLoading ? null : provider.refresh,
+                  child: const Text('Tải lại'),
+                ),
+                const SizedBox(height: 16),
+                _buildSignOutTile(),
+              ],
             ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: provider.isLoading ? null : provider.refresh,
-              child: const Text('Tải lại'),
-            ),
-            const SizedBox(height: 24),
-            _buildSignOutTile(),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildProfile(Profile profile) {
+    final theme = Theme.of(context);
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: AppTheme.heroGradient(context),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.35),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.school_rounded,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Hồ sơ sinh viên',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Thông tin ôn luyện chuẩn đầu ra B1 TLU',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.86),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
           Card(
+            margin: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               child: Column(
                 children: [
-                  _InfoRow(label: 'Họ tên', value: profile.fullName),
-                  _InfoRow(label: 'Lớp', value: profile.studentClass),
-                  _InfoRow(label: 'Ngày thi', value: _formatDate(profile.examDate)),
-                  _InfoRow(label: 'Trình độ hiện tại', value: profile.currentLevel),
                   _InfoRow(
+                    icon: Icons.person_outline_rounded,
+                    label: 'Họ tên',
+                    value: profile.fullName,
+                  ),
+                  const Divider(height: 1),
+                  _InfoRow(
+                    icon: Icons.class_outlined,
+                    label: 'Lớp',
+                    value: profile.studentClass,
+                  ),
+                  const Divider(height: 1),
+                  _InfoRow(
+                    icon: Icons.event_outlined,
+                    label: 'Ngày thi',
+                    value: _formatDate(profile.examDate),
+                  ),
+                  const Divider(height: 1),
+                  _InfoRow(
+                    icon: Icons.trending_up_rounded,
+                    label: 'Trình độ hiện tại',
+                    value: profile.currentLevel,
+                  ),
+                  const Divider(height: 1),
+                  _InfoRow(
+                    icon: Icons.timer_outlined,
                     label: 'Mục tiêu hằng ngày',
                     value: '${profile.dailyGoalMinutes} phút',
                   ),
@@ -252,8 +347,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: const Icon(Icons.edit_outlined),
             label: const Text('Chỉnh sửa hồ sơ'),
           ),
-          const SizedBox(height: 24),
-          _buildSignOutTile(),
+          const SizedBox(height: 14),
+          Card(margin: EdgeInsets.zero, child: _buildSignOutTile()),
         ],
       ),
     );
@@ -263,141 +358,150 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Form(
       key: _formKey,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (provider.isSaving)
-              const LinearProgressIndicator(minHeight: 2),
-            if (provider.errorMessage != null) ...[
-              _buildFormError(provider),
-              const SizedBox(height: 12),
-            ],
-            TextFormField(
-              key: const Key('profile-full-name-field'),
-              controller: _fullNameController,
-              enabled: !provider.isSaving,
-              decoration: _fieldDecoration(
-                label: 'Họ tên',
-                clearKey: const Key('clear-full-name'),
-                onClear: () => _clearText(_fullNameController),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const Key('profile-student-class-field'),
-              controller: _studentClassController,
-              enabled: !provider.isSaving,
-              decoration: _fieldDecoration(
-                label: 'Lớp',
-                clearKey: const Key('clear-student-class'),
-                onClear: () => _clearText(_studentClassController),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const Key('profile-exam-date-field'),
-              controller: _examDateController,
-              readOnly: true,
-              enabled: !provider.isSaving,
-              onTap: provider.isSaving ? null : _pickExamDate,
-              decoration: _fieldDecoration(
-                label: 'Ngày thi',
-                clearKey: const Key('clear-exam-date'),
-                onClear: _clearExamDate,
-              ).copyWith(
-                hintText: 'Chưa chọn',
-                suffixIcon: Row(
-                  mainAxisSize: MainAxisSize.min,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        child: Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (provider.isSaving) ...[
+                  const LinearProgressIndicator(minHeight: 2),
+                  const SizedBox(height: 12),
+                ],
+                if (provider.errorMessage != null) ...[
+                  _buildFormError(provider),
+                  const SizedBox(height: 14),
+                ],
+                TextFormField(
+                  key: const Key('profile-full-name-field'),
+                  controller: _fullNameController,
+                  enabled: !provider.isSaving,
+                  decoration: _fieldDecoration(
+                    label: 'Họ tên',
+                    icon: Icons.person_outline_rounded,
+                    clearKey: const Key('clear-full-name'),
+                    onClear: () => _clearText(_fullNameController),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  key: const Key('profile-student-class-field'),
+                  controller: _studentClassController,
+                  enabled: !provider.isSaving,
+                  decoration: _fieldDecoration(
+                    label: 'Lớp',
+                    icon: Icons.class_outlined,
+                    clearKey: const Key('clear-student-class'),
+                    onClear: () => _clearText(_studentClassController),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  key: const Key('profile-exam-date-field'),
+                  controller: _examDateController,
+                  readOnly: true,
+                  enabled: !provider.isSaving,
+                  onTap: provider.isSaving ? null : _pickExamDate,
+                  decoration: _fieldDecoration(
+                    label: 'Ngày thi',
+                    icon: Icons.event_outlined,
+                    clearKey: const Key('clear-exam-date'),
+                    onClear: _clearExamDate,
+                  ).copyWith(
+                    hintText: 'Chưa chọn',
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_examDate != null)
+                          IconButton(
+                            key: const Key('clear-exam-date'),
+                            icon: const Icon(Icons.close),
+                            tooltip: 'Xóa ngày thi',
+                            onPressed:
+                                provider.isSaving ? null : _clearExamDate,
+                          ),
+                        IconButton(
+                          key: const Key('pick-exam-date'),
+                          icon: const Icon(Icons.calendar_today_outlined),
+                          tooltip: 'Chọn ngày thi',
+                          onPressed: provider.isSaving ? null : _pickExamDate,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  key: const Key('profile-current-level-field'),
+                  controller: _currentLevelController,
+                  enabled: !provider.isSaving,
+                  decoration: _fieldDecoration(
+                    label: 'Trình độ hiện tại',
+                    icon: Icons.trending_up_rounded,
+                    clearKey: const Key('clear-current-level'),
+                    onClear: () => _clearText(_currentLevelController),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  key: const Key('profile-daily-goal-field'),
+                  controller: _dailyGoalController,
+                  enabled: !provider.isSaving,
+                  keyboardType: TextInputType.number,
+                  validator: _validateDailyGoal,
+                  decoration: const InputDecoration(
+                    labelText: 'Mục tiêu hằng ngày (phút)',
+                    prefixIcon: Icon(Icons.timer_outlined),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
                   children: [
-                    if (_examDate != null)
-                      IconButton(
-                        key: const Key('clear-exam-date'),
-                        icon: const Icon(Icons.close),
-                        tooltip: 'Xóa ngày thi',
-                        onPressed: provider.isSaving ? null : _clearExamDate,
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed:
+                            provider.isSaving
+                                ? null
+                                : () => setState(() => _isEditing = false),
+                        child: const Text('Hủy'),
                       ),
-                    IconButton(
-                      key: const Key('pick-exam-date'),
-                      icon: const Icon(Icons.calendar_today_outlined),
-                      tooltip: 'Chọn ngày thi',
-                      onPressed: provider.isSaving ? null : _pickExamDate,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('profile-save-button'),
+                        onPressed: provider.isSaving ? null : _save,
+                        child: Text(provider.isSaving ? 'Đang lưu...' : 'Lưu'),
+                      ),
                     ),
                   ],
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const Key('profile-current-level-field'),
-              controller: _currentLevelController,
-              enabled: !provider.isSaving,
-              decoration: _fieldDecoration(
-                label: 'Trình độ hiện tại',
-                clearKey: const Key('clear-current-level'),
-                onClear: () => _clearText(_currentLevelController),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const Key('profile-daily-goal-field'),
-              controller: _dailyGoalController,
-              enabled: !provider.isSaving,
-              keyboardType: TextInputType.number,
-              validator: _validateDailyGoal,
-              decoration: const InputDecoration(
-                labelText: 'Mục tiêu hằng ngày (phút)',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed:
-                        provider.isSaving
-                            ? null
-                            : () => setState(() => _isEditing = false),
-                    child: const Text('Hủy'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                    key: const Key('profile-save-button'),
-                    onPressed: provider.isSaving ? null : _save,
-                    child: Text(provider.isSaving ? 'Đang lưu...' : 'Lưu'),
-                  ),
-                ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildFormError(ProfileProvider provider) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(8),
+        color: scheme.errorContainer,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.error_outline,
-            color: Theme.of(context).colorScheme.onErrorContainer,
-          ),
+          Icon(Icons.error_outline, color: scheme.onErrorContainer),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               provider.errorMessage!,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onErrorContainer,
-              ),
+              style: TextStyle(color: scheme.onErrorContainer),
             ),
           ),
           TextButton(
@@ -411,12 +515,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   InputDecoration _fieldDecoration({
     required String label,
+    required IconData icon,
     required Key clearKey,
     required VoidCallback onClear,
   }) {
     return InputDecoration(
       labelText: label,
-      border: const OutlineInputBorder(),
+      prefixIcon: Icon(icon),
       suffixIcon: IconButton(
         key: clearKey,
         icon: const Icon(Icons.close),
@@ -427,10 +532,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildSignOutTile() {
+    final scheme = Theme.of(context).colorScheme;
     return ListTile(
       key: const Key('profile-sign-out'),
-      leading: const Icon(Icons.logout),
-      title: const Text('Đăng xuất'),
+      leading: Icon(Icons.logout_rounded, color: scheme.error),
+      title: Text(
+        'Đăng xuất',
+        style: TextStyle(color: scheme.error, fontWeight: FontWeight.w700),
+      ),
       onTap: context.read<AuthProvider>().signOut,
     );
   }
@@ -452,31 +561,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
+  final IconData icon;
   final String label;
   final String? value;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 132,
+          Icon(icon, size: 19, color: scheme.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 5,
             child: Text(
               label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ),
+          const SizedBox(width: 12),
           Expanded(
+            flex: 6,
             child: Text(
               value ?? 'Chưa cập nhật',
-              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: value != null ? FontWeight.w600 : FontWeight.normal,
+                color: value != null ? scheme.onSurface : scheme.outline,
+              ),
             ),
           ),
         ],

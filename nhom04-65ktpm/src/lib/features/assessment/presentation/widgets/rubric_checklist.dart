@@ -20,30 +20,43 @@ class RubricChecklist extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final criterion in criteria) ...[
-          Text(criterion.titleVi, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
+          Text(
+            criterion.titleVi,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
             children: [
-              for (final level in criterion.levels)
-                ChoiceChip(
-                  label: Text('${level.points}'),
-                  selected: valueOf(criterion.id) == level.points,
-                  onSelected: onChanged == null
-                      ? null
-                      : (_) => onChanged!(criterion.id, level.points),
+              for (final level in criterion.levels) ...[
+                Expanded(
+                  child: ChoiceChip(
+                    label: Center(child: Text('${level.points}')),
+                    showCheckmark: false,
+                    labelPadding: EdgeInsets.zero,
+                    selected: valueOf(criterion.id) == level.points,
+                    onSelected: onChanged == null
+                        ? null
+                        : (_) => onChanged!(criterion.id, level.points),
+                  ),
                 ),
+                if (level != criterion.levels.last) const SizedBox(width: 6),
+              ],
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 4, bottom: 12),
+            padding: const EdgeInsets.only(top: 6, bottom: 14),
             child: Text(
               _description(criterion),
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],
