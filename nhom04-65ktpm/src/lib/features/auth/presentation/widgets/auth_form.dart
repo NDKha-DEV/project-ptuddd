@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../providers/auth_provider.dart';
 
 enum AuthFormMode { login, register, forgotPassword, resetPassword }
@@ -86,7 +87,8 @@ class _AuthFormState extends State<AuthForm> {
     final isForgotPassword = widget.mode == AuthFormMode.forgotPassword;
     final isResetPassword = widget.mode == AuthFormMode.resetPassword;
     final busy = auth.isLoading || auth.isGoogleSignInPending;
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final title = switch (widget.mode) {
       AuthFormMode.login => 'Chào mừng trở lại',
       AuthFormMode.register => 'Tạo tài khoản mới',
@@ -110,174 +112,280 @@ class _AuthFormState extends State<AuthForm> {
     return SafeArea(
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  AppConstants.appName,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(subtitle, textAlign: TextAlign.center),
-                const SizedBox(height: 32),
-                if (!isResetPassword) ...[
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    autocorrect: false,
-                    validator: _validateEmail,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.email_outlined),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                if (!isForgotPassword) ...[
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    autocorrect: false,
-                    validator: _validatePassword,
-                    decoration: const InputDecoration(
-                      labelText: 'Mật khẩu',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.lock_outline),
-                    ),
-                  ),
-                  if (isLogin) ...[
-                    const SizedBox(height: 4),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: busy
-                            ? null
-                            : () => context.go(AppRoutes.forgotPassword),
-                        child: const Text('Quên mật khẩu?'),
-                      ),
-                    ),
-                  ],
-                ],
-                if (isRegister || isResetPassword) ...[
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _confirmController,
-                    obscureText: true,
-                    autocorrect: false,
-                    validator: _validateConfirmPassword,
-                    decoration: const InputDecoration(
-                      labelText: 'Xác nhận mật khẩu',
-                      border: OutlineInputBorder(),
-                      prefixIcon: Icon(Icons.lock_outline),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 24),
-                if (auth.error != null) ...[
-                  Text(
-                    auth.error!,
-                    style: TextStyle(color: colorScheme.error),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (auth.notice != null) ...[
-                  Text(
-                    auth.notice!,
-                    style: TextStyle(color: colorScheme.primary),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                FilledButton(
-                  onPressed: busy ? null : _submit,
-                  child: busy
-                      ? SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: colorScheme.onPrimary,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.heroGradient(context),
+                        borderRadius: BorderRadius.circular(15),
+                        boxShadow: [
+                          BoxShadow(
+                            color: colorScheme.primary.withValues(alpha: 0.22),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
                           ),
-                        )
-                      : Text(submitLabel),
-                ),
-                if (isLogin) ...[
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      const Expanded(child: Divider()),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
-                          'Hoặc',
-                          style: Theme.of(context).textTheme.labelMedium,
-                        ),
+                        ],
                       ),
-                      const Expanded(child: Divider()),
-                    ],
+                      child: const Icon(
+                        Icons.school_rounded,
+                        size: 28,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: busy ? null : _signInWithGoogle,
-                    icon: const Icon(Icons.account_circle_outlined),
-                    label: auth.isGoogleSignInPending
-                        ? SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: colorScheme.primary,
-                            ),
-                          )
-                        : const Text('Tiếp tục với Google'),
+                  const SizedBox(height: 10),
+                  Text(
+                    AppConstants.appName,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ],
-                const SizedBox(height: 12),
-                if (isForgotPassword || isResetPassword)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        isResetPassword
-                            ? 'Hủy và đăng nhập?'
-                            : 'Đã nhớ mật khẩu?',
-                      ),
-                      TextButton(
-                        onPressed: busy ? null : _backToLogin,
-                        child: const Text('Đăng nhập'),
-                      ),
-                    ],
-                  )
-                else
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        isRegister
-                            ? 'Đã có tài khoản?'
-                            : 'Chưa có tài khoản?',
-                      ),
-                      TextButton(
-                        onPressed: busy
-                            ? null
-                            : () => context.go(
-                                isRegister ? AppRoutes.login : AppRoutes.register,
+                  const SizedBox(height: 4),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!isResetPassword) ...[
+                            TextFormField(
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              autocorrect: false,
+                              validator: _validateEmail,
+                              decoration: const InputDecoration(
+                                labelText: 'Email',
+                                prefixIcon: Icon(Icons.email_outlined),
                               ),
-                        child: Text(isRegister ? 'Đăng nhập' : 'Đăng ký'),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          if (!isForgotPassword) ...[
+                            TextFormField(
+                              controller: _passwordController,
+                              obscureText: true,
+                              autocorrect: false,
+                              validator: _validatePassword,
+                              decoration: const InputDecoration(
+                                labelText: 'Mật khẩu',
+                                prefixIcon: Icon(Icons.lock_outline_rounded),
+                              ),
+                            ),
+                            if (isLogin) ...[
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: busy
+                                      ? null
+                                      : () => context.go(
+                                          AppRoutes.forgotPassword,
+                                        ),
+                                  style: TextButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  child: const Text('Quên mật khẩu?'),
+                                ),
+                              ),
+                            ],
+                          ],
+                          if (isRegister || isResetPassword) ...[
+                            const SizedBox(height: 12),
+                            TextFormField(
+                              controller: _confirmController,
+                              obscureText: true,
+                              autocorrect: false,
+                              validator: _validateConfirmPassword,
+                              decoration: const InputDecoration(
+                                labelText: 'Xác nhận mật khẩu',
+                                prefixIcon: Icon(Icons.lock_outline_rounded),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 10),
+                          if (auth.error != null) ...[
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colorScheme.errorContainer,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    Icons.error_outline_rounded,
+                                    size: 18,
+                                    color: colorScheme.onErrorContainer,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      auth.error!,
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: colorScheme.onErrorContainer,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                          if (auth.notice != null) ...[
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    Icons.info_outline_rounded,
+                                    size: 18,
+                                    color: colorScheme.onPrimaryContainer,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      auth.notice!,
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: colorScheme.onPrimaryContainer,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                          FilledButton(
+                            onPressed: busy ? null : _submit,
+                            child: busy
+                                ? SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: colorScheme.onPrimary,
+                                    ),
+                                  )
+                                : Text(submitLabel),
+                          ),
+                          if (isLogin) ...[
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                const Expanded(child: Divider()),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  child: Text(
+                                    'Hoặc',
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                  ),
+                                ),
+                                const Expanded(child: Divider()),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            OutlinedButton.icon(
+                              onPressed: busy ? null : _signInWithGoogle,
+                              icon: const Icon(Icons.g_mobiledata_rounded, size: 24),
+                              label: auth.isGoogleSignInPending
+                                  ? SizedBox(
+                                      height: 20,
+                                      width: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: colorScheme.primary,
+                                      ),
+                                    )
+                                  : const Text('Tiếp tục với Google'),
+                            ),
+                          ],
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-              ],
+                  const SizedBox(height: 8),
+                  if (isForgotPassword || isResetPassword)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          isResetPassword
+                              ? 'Hủy và đăng nhập?'
+                              : 'Đã nhớ mật khẩu?',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: busy ? null : _backToLogin,
+                          child: const Text('Đăng nhập'),
+                        ),
+                      ],
+                    )
+                  else
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          isRegister
+                              ? 'Đã có tài khoản?'
+                              : 'Chưa có tài khoản?',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: busy
+                              ? null
+                              : () => context.go(
+                                  isRegister
+                                      ? AppRoutes.login
+                                      : AppRoutes.register,
+                                ),
+                          child: Text(isRegister ? 'Đăng nhập' : 'Đăng ký'),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
         ),

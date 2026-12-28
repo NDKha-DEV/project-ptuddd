@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../data/models/english_tour_model.dart';
 import '../providers/learning_path_provider.dart';
 
@@ -114,130 +115,186 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      'Trình độ khuyến nghị: ${tour.levelRecommended}',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onSecondaryContainer,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.heroGradient(context),
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    tour.title,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  _InfoRow(
-                    icon: Icons.groups_outlined,
-                    label: 'Đơn vị tổ chức',
-                    value: tour.organizer,
-                  ),
-                  const SizedBox(height: 8),
-                  _InfoRow(
-                    icon: Icons.schedule,
-                    label: 'Lịch hoạt động',
-                    value: tour.scheduleText,
-                  ),
-                  const SizedBox(height: 8),
-                  _InfoRow(
-                    icon: Icons.location_on_outlined,
-                    label: 'Địa điểm tập trung',
-                    value: tour.location,
-                  ),
-                  if (tour.sourceUrl.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    _InfoRow(
-                      icon: Icons.link,
-                      label: 'Nguồn tham khảo',
-                      value: tour.sourceUrl,
-                    ),
-                  ],
-                  if (_reminderNote != null) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.notifications_active_outlined,
-                            size: 18,
-                            color: scheme.onPrimaryContainer,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'Trình độ khuyến nghị: ${tour.levelRecommended}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Nhắc lịch: $_reminderNote',
-                              style: theme.textTheme.bodySmall?.copyWith(
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        tour.title,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _InfoRow(
+                        icon: Icons.groups_outlined,
+                        label: 'Đơn vị tổ chức',
+                        value: tour.organizer,
+                      ),
+                      const SizedBox(height: 12),
+                      _InfoRow(
+                        icon: Icons.schedule_rounded,
+                        label: 'Lịch hoạt động',
+                        value: tour.scheduleText,
+                      ),
+                      const SizedBox(height: 12),
+                      _InfoRow(
+                        icon: Icons.location_on_outlined,
+                        label: 'Địa điểm tập trung',
+                        value: tour.location,
+                      ),
+                      if (tour.sourceUrl.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        _InfoRow(
+                          icon: Icons.link_rounded,
+                          label: 'Nguồn tham khảo',
+                          value: tour.sourceUrl,
+                        ),
+                      ],
+                      if (_reminderNote != null) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: scheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.notifications_active_outlined,
+                                size: 18,
                                 color: scheme.onPrimaryContainer,
-                                fontWeight: FontWeight.w600,
                               ),
-                            ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Nhắc lịch: $_reminderNote',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: scheme.onPrimaryContainer,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Icon(Icons.chat_bubble_outline_rounded, size: 20, color: scheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Mẫu câu giao tiếp dẫn tour gợi ý',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (tour.samplePhrases.isEmpty)
+            const Text('Chưa có mẫu câu gợi ý cho hoạt động này.')
+          else
+            Card(
+              margin: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (var i = 0; i < tour.samplePhrases.length; i++) ...[
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      leading: Container(
+                        width: 28,
+                        height: 28,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${i + 1}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        tour.samplePhrases[i],
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      trailing: IconButton(
+                        tooltip: 'Sao chép mẫu câu',
+                        onPressed: () =>
+                            _copyPhrase(context, tour.samplePhrases[i]),
+                        icon: Icon(
+                          Icons.copy_rounded,
+                          size: 19,
+                          color: scheme.primary,
+                        ),
                       ),
                     ),
+                    if (i < tour.samplePhrases.length - 1)
+                      const Divider(height: 1),
                   ],
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Mẫu câu giao tiếp dẫn tour gợi ý',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          if (tour.samplePhrases.isEmpty)
-            const Text('Chưa có mẫu câu gợi ý cho hoạt động này.')
-          else
-            for (var i = 0; i < tour.samplePhrases.length; i++) ...[
-              Card(
-                child: ListTile(
-                  leading: CircleAvatar(
-                    radius: 14,
-                    child: Text('${i + 1}'),
-                  ),
-                  title: Text(tour.samplePhrases[i]),
-                  trailing: IconButton(
-                    tooltip: 'Sao chép mẫu câu',
-                    onPressed: () =>
-                        _copyPhrase(context, tour.samplePhrases[i]),
-                    icon: const Icon(Icons.copy_outlined, size: 20),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6),
-            ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
@@ -245,16 +302,23 @@ class _TourDetailScreenState extends State<TourDetailScreen> {
                   onPressed: () => provider.toggleSavedTour(tour.tourId),
                   icon: Icon(
                     isSaved ? Icons.bookmark : Icons.bookmark_border,
+                    size: 19,
                   ),
-                  label: Text(isSaved ? 'Đã lưu quan tâm' : 'Lưu quan tâm'),
+                  label: Text(
+                    isSaved ? 'Đã lưu quan tâm' : 'Lưu quan tâm',
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => _pickReminder(context, tour),
-                  icon: const Icon(Icons.alarm_add_outlined),
-                  label: const Text('Đặt nhắc lịch'),
+                  icon: const Icon(Icons.alarm_add_outlined, size: 19),
+                  label: const Text(
+                    'Đặt nhắc lịch',
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ],
@@ -284,8 +348,16 @@ class _InfoRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: scheme.primary),
-        const SizedBox(width: 8),
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: scheme.primaryContainer.withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: scheme.primary),
+        ),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,11 +366,15 @@ class _InfoRow extends StatelessWidget {
                 label,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
+              const SizedBox(height: 2),
               SelectableText(
                 value,
-                style: theme.textTheme.bodyMedium,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),

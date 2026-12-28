@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../exercises/data/models/exam_models.dart';
 import '../../../exercises/data/models/exercise.dart';
 import '../../../exercises/presentation/widgets/question_card.dart';
@@ -24,12 +25,12 @@ class AttemptResultView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         _SummaryCard(attempt: attempt),
         if (actions.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Wrap(spacing: 8, runSpacing: 8, children: actions),
+          const SizedBox(height: 14),
+          Wrap(spacing: 10, runSpacing: 8, children: actions),
         ],
         for (final section in exercise.sections) ...[
           const SizedBox(height: 20),
@@ -37,7 +38,7 @@ class AttemptResultView extends StatelessWidget {
             'Xem lại phần ${section.skill.labelVi}',
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           if (section.skill.isAutoGraded)
             ..._objectiveReview(section)
           else
@@ -73,24 +74,38 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final success = AppTheme.successColor(context);
     final score = attempt.scorePercent;
+    final passed = score >= Scoring.passPercent;
+    final scoreColor = passed ? success : scheme.error;
+
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Text(
-                  '$score%',
-                  key: const ValueKey('attempt_score'),
-                  style: theme.textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: score >= Scoring.passPercent
-                        ? Colors.green.shade700
-                        : theme.colorScheme.error,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scoreColor.withValues(alpha: 0.13),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    '$score%',
+                    key: const ValueKey('attempt_score'),
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: scoreColor,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -102,6 +117,7 @@ class _SummaryCard extends StatelessWidget {
                         Scoring.verdictVi(score),
                         style: theme.textTheme.titleMedium,
                       ),
+                      const SizedBox(height: 4),
                       Text(
                         'Thời gian: ${attempt.durationMinutes} phút'
                         '${attempt.timedOut ? ' · hết giờ, tự động nộp' : ''}',
@@ -112,29 +128,40 @@ class _SummaryCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             for (final result in attempt.skillResults)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        Text(result.skill.labelVi),
+                        Text(
+                          result.skill.labelVi,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         const Spacer(),
                         Text(
                           result.skill.isAutoGraded
                               ? '${result.earned}/${result.possible} câu · ${result.scorePercent}%'
                               : 'Tự chấm ${result.earned}/${result.possible} · ${result.scorePercent}%',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    LinearProgressIndicator(
-                      value: result.scorePercent / 100,
-                      minHeight: 6,
-                      borderRadius: BorderRadius.circular(3),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: result.scorePercent / 100,
+                        minHeight: 7,
+                      ),
                     ),
                   ],
                 ),
@@ -162,7 +189,7 @@ class _GroupHeader extends StatelessWidget {
       );
     }
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 10),
       child: ExpansionTile(
         title: Text(group.title),
         subtitle: Text(hasTranscript ? 'Xem transcript' : 'Xem lại đoạn văn'),
@@ -213,28 +240,39 @@ class _TaskReview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final response = attempt.responses[task.id];
     final marks = attempt.rubric[task.id] ?? const {};
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(task.title, style: theme.textTheme.titleSmall),
             const SizedBox(height: 4),
             Text(task.prompt, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Text(
               skill == ExamSkill.writing ? 'Bài của bạn' : 'Ghi chú của bạn',
               style: theme.textTheme.labelLarge,
             ),
-            Text(
-              response ?? '(Không có)',
-              style: response == null
-                  ? TextStyle(color: theme.colorScheme.outline)
-                  : null,
+            const SizedBox(height: 6),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: scheme.outlineVariant),
+              ),
+              child: Text(
+                response ?? '(Không có)',
+                style: response == null
+                    ? TextStyle(color: scheme.outline)
+                    : null,
+              ),
             ),
             ExpansionTile(
               tilePadding: EdgeInsets.zero,

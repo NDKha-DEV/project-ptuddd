@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../assessment/domain/scoring.dart';
 import '../../data/models/exam_models.dart';
 import 'audio_player_bar.dart' show formatClock;
@@ -26,36 +27,47 @@ class ProductiveTaskView extends StatelessWidget {
     final theme = Theme.of(context);
     final isWriting = skill == ExamSkill.writing;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       children: [
         Text(task.title, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Card(
           margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(16),
             child: SelectableText(
               task.prompt,
               style: theme.textTheme.bodyLarge,
             ),
           ),
         ),
-        if (task.tipsVi.isNotEmpty)
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            leading: const Icon(Icons.lightbulb_outline),
-            title: const Text('Gợi ý làm bài'),
-            children: [
-              for (final tip in task.tipsVi)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.chevron_right, size: 18),
-                  title: Text(tip),
-                ),
-            ],
+        if (task.tipsVi.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Card(
+            margin: EdgeInsets.zero,
+            child: ExpansionTile(
+              leading: Icon(
+                Icons.lightbulb_outline_rounded,
+                color: AppTheme.warningColor(context),
+              ),
+              title: const Text(
+                'Gợi ý làm bài',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+              children: [
+                for (final tip in task.tipsVi)
+                  ListTile(
+                    dense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    leading: const Icon(Icons.chevron_right_rounded, size: 18),
+                    title: Text(tip),
+                  ),
+              ],
+            ),
           ),
-        const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 14),
         if (isWriting)
           _WritingEditor(
             key: ValueKey(task.id),
@@ -69,7 +81,7 @@ class ProductiveTaskView extends StatelessWidget {
             prepSeconds: task.prepSeconds ?? 0,
             speakSeconds: task.speakSeconds ?? 120,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           TextFormField(
             key: ValueKey('notes_${task.id}'),
             initialValue: initialText,
@@ -78,7 +90,6 @@ class ProductiveTaskView extends StatelessWidget {
             maxLines: 6,
             decoration: const InputDecoration(
               labelText: 'Ghi chú ý chính (không bắt buộc)',
-              border: OutlineInputBorder(),
             ),
           ),
         ],
@@ -114,12 +125,19 @@ class _WritingEditorState extends State<_WritingEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final success = AppTheme.successColor(context);
     final words = Scoring.countWords(_controller.text);
     final min = widget.task.minWords;
     final max = widget.task.maxWords;
     final inRange =
         (min == null || words >= min) && (max == null || words <= max);
     final range = min != null && max != null ? ' (yêu cầu $min–$max từ)' : '';
+    final countColor = words == 0
+        ? scheme.onSurfaceVariant
+        : inRange
+        ? success
+        : scheme.error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -134,17 +152,24 @@ class _WritingEditorState extends State<_WritingEditor> {
           keyboardType: TextInputType.multiline,
           decoration: const InputDecoration(
             hintText: 'Viết bài của bạn bằng tiếng Anh...',
-            border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          '$words từ$range',
-          textAlign: TextAlign.end,
-          style: TextStyle(
-            color: words == 0 || inRange
-                ? null
-                : Theme.of(context).colorScheme.error,
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: countColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              '$words từ$range',
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: countColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
       ],
@@ -210,6 +235,13 @@ class _SpeakingTimerState extends State<SpeakingTimer> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final accent = switch (_phase) {
+      _SpeakPhase.idle => scheme.primary,
+      _SpeakPhase.prep => AppTheme.warningColor(context),
+      _SpeakPhase.speak => AppTheme.orangeAccent(context),
+      _SpeakPhase.done => AppTheme.successColor(context),
+    };
     final label = switch (_phase) {
       _SpeakPhase.idle =>
         widget.prepSeconds > 0
@@ -222,12 +254,34 @@ class _SpeakingTimerState extends State<SpeakingTimer> {
     return Card(
       margin: EdgeInsets.zero,
       child: ListTile(
-        leading: Icon(
-          _phase == _SpeakPhase.speak ? Icons.mic : Icons.timer_outlined,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Icon(
+            _phase == _SpeakPhase.speak
+                ? Icons.mic_rounded
+                : Icons.timer_outlined,
+            color: accent,
+          ),
         ),
-        title: Text(label),
+        title: Text(
+          label,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
         trailing: FilledButton.tonal(
           onPressed: _start,
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 38),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+          ),
           child: Text(_phase == _SpeakPhase.idle ? 'Bắt đầu' : 'Làm lại'),
         ),
       ),

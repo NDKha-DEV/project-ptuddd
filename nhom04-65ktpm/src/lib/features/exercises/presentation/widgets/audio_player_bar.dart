@@ -52,15 +52,19 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       margin: EdgeInsets.zero,
-      color: scheme.secondaryContainer,
+      color: scheme.primaryContainer.withValues(alpha: 0.45),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: scheme.primary.withValues(alpha: 0.25)),
+      ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
         child: ValueListenableBuilder<AudioState>(
           valueListenable: _controller,
           builder: (context, state, _) {
             if (state.error != null) {
               return ListTile(
-                leading: const Icon(Icons.volume_off),
+                leading: const Icon(Icons.volume_off_rounded),
                 title: Text(state.error!),
                 subtitle: const Text(
                   'Bạn vẫn có thể đọc transcript sau khi nộp.',
@@ -91,18 +95,23 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
                     const SizedBox(width: 8),
                     Text(
                       '${formatClock(state.position)} / ${formatClock(total)}',
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                     const Spacer(),
                     IconButton(
                       tooltip: 'Lùi 5 giây',
-                      icon: const Icon(Icons.replay_5),
+                      icon: const Icon(Icons.replay_5_rounded),
                       onPressed: () => _controller.seekBy(-_skip),
                     ),
                     IconButton.filled(
                       tooltip: state.playing ? 'Tạm dừng' : 'Phát',
                       icon: Icon(
-                        state.playing ? Icons.pause : Icons.play_arrow,
+                        state.playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
                       ),
                       onPressed: state.playing
                           ? _controller.pause
@@ -110,7 +119,7 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
                     ),
                     IconButton(
                       tooltip: 'Tới 5 giây',
-                      icon: const Icon(Icons.forward_5),
+                      icon: const Icon(Icons.forward_5_rounded),
                       onPressed: () => _controller.seekBy(_skip),
                     ),
                     PopupMenuButton<double>(
@@ -121,9 +130,21 @@ class _AudioPlayerBarState extends State<AudioPlayerBar> {
                         for (final speed in _speeds)
                           PopupMenuItem(value: speed, child: Text('${speed}x')),
                       ],
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Text('${state.speed}x'),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.surface,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: scheme.outlineVariant),
+                        ),
+                        child: Text(
+                          '${state.speed}x',
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                   ],
