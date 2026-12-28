@@ -1,0 +1,180 @@
+{
+  "id": "mat_write_01",
+  "title": "Mẫu câu & bố cục viết Email/Thư B1 Thủy Lợi",
+  "skill": "writing",
+  "kind": "writing",
+  "topic": "Hướng dẫn bố cục Task 1 (Email) & Task 2 (Đoạn văn), mẫu câu thông dụng và 2 bài mẫu B1",
+  "summary": "Tổng hợp khung viết chuẩn cho hai dạng bài Viết B1 phổ biến (email 80–100 từ và đoạn văn 120–150 từ), bộ mẫu câu theo chức năng và 2 bài mẫu đối chiếu.",
+  "estimatedMinutes": 25,
+  "sourceNote": "Tài liệu tham khảo do nhóm biên soạn",
+  "writingGuide": {
+    "layouts": [
+      {
+        "id": "wl_01",
+        "title": "Bố cục Task 1: Viết Email / Thư (80–100 từ)",
+        "descriptionVi": "Đề bài thường đưa 3 ý gợi ý (bullet points). Cần trả lời đủ cả 3 ý, giữ đúng giọng văn (thân mật với bạn bè hoặc bán trang trọng với thầy cô/cửa hàng) và kiểm soát độ dài.",
+        "parts": [
+          {
+            "partTitle": "1. Lời chào mở đầu (Greeting)",
+            "guidanceVi": "Thân mật: dùng 'Hi + Tên,' hoặc 'Dear + Tên,'. Trang trọng: dùng 'Dear Mr/Ms + Họ,' hoặc 'Dear Sir or Madam,'.",
+            "samplePhrases": [
+              "Hi Minh,",
+              "Dear Ms Lan,",
+              "Dear Sir or Madam,"
+            ]
+          },
+          {
+            "partTitle": "2. Câu mở thư & lý do viết (Opening)",
+            "guidanceVi": "Hỏi thăm ngắn (với bạn) rồi nêu thẳng mục đích viết thư chỉ trong 1–2 câu.",
+            "samplePhrases": [
+              "How are things going? I'm writing to tell you about...",
+              "Thank you for your email. Here is the information you asked for.",
+              "I am writing to ask for some details about..."
+            ]
+          },
+          {
+            "partTitle": "3. Thân bài (Body – trả lời đủ 3 ý gợi ý)",
+            "guidanceVi": "Mỗi ý gợi ý viết 1–2 câu rõ ràng, có lý do hoặc chi tiết cụ thể (thời gian, địa điểm, tên riêng).",
+            "samplePhrases": [
+              "First of all, ... / Also, ... / Another thing is...",
+              "Why don't we...? / Would you like to...?",
+              "Could you please let me know if...?"
+            ]
+          },
+          {
+            "partTitle": "4. Kết thư & ký tên (Closing)",
+            "guidanceVi": "Thân mật: 'See you soon,' / 'Best wishes,'. Trang trọng: 'I look forward to hearing from you.' + 'Best regards,' / 'Yours faithfully,'.",
+            "samplePhrases": [
+              "Write back soon! / Best wishes,",
+              "I look forward to your reply. / Best regards,"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wl_02",
+        "title": "Bố cục Task 2: Đoạn văn nêu quan điểm (120–150 từ)",
+        "descriptionVi": "Viết thành một đoạn văn hoàn chỉnh (hoặc 2–3 đoạn ngắn mạch lạc), trả lời thẳng câu hỏi của đề, có ít nhất 2 luận điểm kèm ví dụ.",
+        "parts": [
+          {
+            "partTitle": "1. Câu chủ đề (Topic Sentence)",
+            "guidanceVi": "Nêu trực tiếp quan điểm hoặc lựa chọn của bạn ngay câu đầu tiên.",
+            "samplePhrases": [
+              "In my opinion, ... is a very effective way to...",
+              "I strongly believe that students should...",
+              "Personally, I prefer ... rather than ... for two main reasons."
+            ]
+          },
+          {
+            "partTitle": "2. Luận điểm 1 + Giải thích/Ví dụ",
+            "guidanceVi": "Dùng từ nối trình tự, giải thích 'tại sao' rồi đưa một ví dụ thực tế gần gũi.",
+            "samplePhrases": [
+              "Firstly, / The main reason is that...",
+              "For example, / For instance, ..."
+            ]
+          },
+          {
+            "partTitle": "3. Luận điểm 2 + Góc nhìn đối lập ngắn",
+            "guidanceVi": "Thêm ý thứ hai và có thể nhượng bộ một điểm nhỏ bằng 'Although...' để lập luận thuyết phục hơn.",
+            "samplePhrases": [
+              "Secondly, / In addition, ...",
+              "Although ..., I still think that..."
+            ]
+          },
+          {
+            "partTitle": "4. Câu kết (Concluding Sentence)",
+            "guidanceVi": "Khẳng định lại quan điểm hoặc đưa ra lời khuyên ngắn gọn.",
+            "samplePhrases": [
+              "In short, / For these reasons, I believe...",
+              "Therefore, students should try to..."
+            ]
+          }
+        ]
+      }
+    ],
+    "phraseGroups": [
+      {
+        "id": "pg_w_01",
+        "title": "Mẫu câu gợi ý & mời bạn",
+        "phrases": [
+          {
+            "sentence": "Why don't we meet at the campus gate at 8 a.m.?",
+            "meaningVi": "Sao chúng ta không gặp nhau ở cổng trường lúc 8 giờ sáng nhỉ?"
+          },
+          {
+            "sentence": "It might be a good idea to bring a light jacket.",
+            "meaningVi": "Mang theo một chiếc áo khoác mỏng có lẽ là ý hay đấy."
+          },
+          {
+            "sentence": "Let me know if that time works for you.",
+            "meaningVi": "Hãy cho mình biết nếu khung giờ đó phù hợp với bạn nhé."
+          }
+        ]
+      },
+      {
+        "id": "pg_w_02",
+        "title": "Mẫu câu viết Email lịch sự (gửi giảng viên / đơn vị)",
+        "phrases": [
+          {
+            "sentence": "I am writing to ask for permission to submit the report one day late.",
+            "meaningVi": "Em viết email này để xin phép được nộp báo cáo muộn một ngày."
+          },
+          {
+            "sentence": "I apologise for any inconvenience this may cause.",
+            "meaningVi": "Em/Tôi xin lỗi vì sự bất tiện mà việc này có thể gây ra."
+          },
+          {
+            "sentence": "Thank you very much for your time and support.",
+            "meaningVi": "Xin chân thành cảm ơn thầy/cô/quý đơn vị đã dành thời gian hỗ trợ."
+          }
+        ]
+      },
+      {
+        "id": "pg_w_03",
+        "title": "Từ nối ăn điểm mạch lạc (Linking Words)",
+        "phrases": [
+          {
+            "sentence": "However, / On the other hand, ...",
+            "meaningVi": "Tuy nhiên, / Mặt khác, ... (nêu ý tương phản)"
+          },
+          {
+            "sentence": "As a result, / Therefore, ...",
+            "meaningVi": "Kết quả là, / Vì vậy, ... (nêu hệ quả)"
+          },
+          {
+            "sentence": "In addition, / Moreover, ...",
+            "meaningVi": "Ngoài ra, / Hơn nữa, ... (bổ sung luận điểm)"
+          }
+        ]
+      }
+    ],
+    "sampleEssays": [
+      {
+        "id": "essay_01",
+        "title": "Bài mẫu 1: Email gửi giảng viên xin dời lịch thuyết trình",
+        "taskType": "Task 1 – Email bán trang trọng (~92 từ)",
+        "prompt": "You have a hospital appointment on the day of your English presentation. Write an email to your lecturer, Ms Hoa. In your email: explain why you cannot attend on Tuesday, suggest another day to present, and promise to send your slides early.",
+        "content": "Dear Ms Hoa,\n\nI am writing to ask if I could change the date of my English presentation next week. Unfortunately, I have a morning hospital appointment on Tuesday, 12 November, so I will not be able to attend class on time. Would it be possible for me to give my presentation on Thursday afternoon instead? My group partner has already agreed to this change. I will also email our completed slides to you by Monday evening for review. I apologise for the inconvenience and thank you very much for understanding.\n\nBest regards,\nNguyen Minh Duc",
+        "translationVi": "Kính gửi cô Hoa,\nEm viết email này để xin phép được đổi ngày thuyết trình tiếng Anh vào tuần tới. Rất tiếc là em có lịch khám bệnh vào sáng thứ Ba ngày 12/11 nên không thể lên lớp đúng giờ. Không biết em có thể trình bày vào chiều thứ Năm được không ạ? Bạn làm nhóm cùng em đã đồng ý với lịch thay đổi này. Em cũng sẽ gửi bản trình chiếu hoàn chỉnh qua email cho cô vào tối thứ Hai để cô xem trước. Em xin lỗi vì sự bất tiện này và rất cảm ơn cô đã thông cảm.\nTrân trọng,\nNguyễn Minh Đức",
+        "highlightsVi": [
+          "Giọng văn lịch sự, phù hợp khi gửi giảng viên ('Dear Ms Hoa,', 'Would it be possible...', 'Best regards,').",
+          "Đủ cả 3 ý yêu cầu của đề: nêu lý do vắng, đề xuất thứ Năm và cam kết gửi slide trước tối thứ Hai.",
+          "Độ dài 92 từ, nằm gọn trong khung 80–100 từ."
+        ]
+      },
+      {
+        "id": "essay_02",
+        "title": "Bài mẫu 2: Đoạn văn về việc tự học tiếng Anh qua ứng dụng",
+        "taskType": "Task 2 – Đoạn văn quan điểm (~134 từ)",
+        "prompt": "Write a paragraph (120–150 words) on the following topic: 'Mobile learning apps are helpful for university students preparing for B1 English exams.' Do you agree or disagree? Give reasons and examples.",
+        "content": "I strongly agree that mobile learning apps are very helpful for university students preparing for B1 English exams. Firstly, they allow learners to study at any time and in any place. Between lectures or while waiting for the bus, a student can spend ten minutes reviewing vocabulary or doing a short listening exercise on their phone. Secondly, these apps help build a steady daily habit. Features such as study reminders and progress charts motivate users to keep practising even on busy days. For example, many of my classmates use a vocabulary app every evening before bed and remember new words much faster than before. Although apps cannot completely replace face-to-face speaking practice with teachers and friends, they are an affordable and convenient tool that makes B1 preparation much easier.",
+        "translationVi": "Tôi hoàn toàn đồng ý rằng các ứng dụng học trên điện thoại rất hữu ích cho sinh viên đại học ôn thi tiếng Anh B1. Thứ nhất, chúng cho phép người học ôn tập mọi lúc, mọi nơi. Giữa các tiết học hoặc lúc chờ xe buýt, sinh viên có thể dành mười phút ôn từ vựng hay làm một bài nghe ngắn trên điện thoại. Thứ hai, các ứng dụng này giúp xây dựng thói quen học đều đặn mỗi ngày. Những tính năng như nhắc nhở giờ học và biểu đồ tiến độ tạo động lực duy trì luyện tập ngay cả vào những ngày bận rộn. Ví dụ, nhiều bạn cùng lớp tôi dùng ứng dụng học từ vựng mỗi tối trước khi ngủ và nhớ từ mới nhanh hơn hẳn. Dù ứng dụng không thể thay thế hoàn toàn việc luyện nói trực tiếp với thầy cô và bạn bè, đây vẫn là công cụ tiết kiệm, tiện lợi giúp việc chuẩn bị cho kỳ thi B1 dễ dàng hơn nhiều.",
+        "highlightsVi": [
+          "Mở bài nêu rõ quan điểm ('I strongly agree that...').",
+          "Hai luận điểm rõ ràng nối bằng 'Firstly' và 'Secondly', kèm ví dụ cụ thể ('For example...').",
+          "Có câu nhượng bộ 'Although...' trước khi chốt ý, độ dài 134 từ đạt chuẩn 120–150 từ."
+        ]
+      }
+    ]
+  }
+}

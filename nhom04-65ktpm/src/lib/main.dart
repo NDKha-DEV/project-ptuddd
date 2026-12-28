@@ -6,6 +6,7 @@ import 'app.dart';
 import 'core/services/supabase_bootstrap.dart';
 import 'features/assessment/presentation/providers/attempt_history_provider.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
+import 'features/b1_materials/presentation/providers/materials_provider.dart';
 import 'features/exercises/presentation/providers/exercises_provider.dart';
 import 'features/learning_path/data/repositories/learning_path_repository.dart';
 import 'features/learning_path/presentation/providers/learning_path_provider.dart';
@@ -61,6 +62,7 @@ Future<void> main() async {
             ..restoreTimerState()
             ..loadStatistics(),
         ),
+        ChangeNotifierProvider(create: (_) => MaterialsProvider()),
         ChangeNotifierProvider(create: (_) => ExercisesProvider()),
         ChangeNotifierProxyProvider<AuthProvider, AttemptHistoryProvider>(
           create: (_) => AttemptHistoryProvider(),

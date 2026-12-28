@@ -662,7 +662,7 @@ class _HabitDashboardScreenState
     if (result != null && mounted) {
       await provider.setDailyStudyGoal(result);
 
-      if (!mounted) return;
+      if (!mounted || !context.mounted) return;
 
       ScaffoldMessenger.of(this.context).showSnackBar(
         SnackBar(

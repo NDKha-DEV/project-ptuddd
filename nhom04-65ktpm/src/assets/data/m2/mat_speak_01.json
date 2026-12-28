@@ -1,0 +1,124 @@
+{
+  "id": "mat_speak_01",
+  "title": "Dàn ý trả lời Nói Part 1–3 chủ đề quen thuộc",
+  "skill": "speaking",
+  "kind": "speaking",
+  "topic": "Khung trả lời 3 phần thi Nói B1 và mẫu câu phản xạ tự nhiên",
+  "summary": "Cung cấp dàn ý từng bước cho Part 1 (Giao tiếp xã hội), Part 2 (Thảo luận giải pháp), Part 3 (Phát triển chủ đề) kèm mẫu câu mở rộng ý và ví dụ tham khảo.",
+  "estimatedMinutes": 20,
+  "sourceNote": "Tài liệu tham khảo do nhóm biên soạn",
+  "speakingGuide": {
+    "outlines": [
+      {
+        "id": "sp_01",
+        "partTitle": "Part 1: Social Interaction (Tương tác xã hội)",
+        "timingInfo": "Khoảng 3 phút • Trả lời 3–6 câu hỏi về bản thân, học tập, thói quen",
+        "outlineSteps": [
+          "Bước 1 – Trả lời trực tiếp câu hỏi trong 1 câu ngắn gọn, rõ ràng.",
+          "Bước 2 – Thêm lý do bằng 'because / since' hoặc cảm nhận cá nhân.",
+          "Bước 3 – Bổ sung 1 chi tiết thực tế (tần suất, địa điểm, người đi cùng) để câu trả lời dài 2–4 câu."
+        ],
+        "sampleTopic": "Chủ đề quen thuộc: Thói quen học tập và cuối tuần của bạn",
+        "sampleOutline": [
+          "Trả lời thẳng: Tôi thích học buổi tối ở thư viện hoặc phòng riêng.",
+          "Lý do: Không gian yên tĩnh giúp tập trung hơn.",
+          "Ví dụ cụ thể: Tôi thường ôn từ vựng 20 phút rồi làm bài tập đọc."
+        ],
+        "sampleAnswer": "I usually prefer studying in the evening because my dormitory room is quieter after dinner. When I need to prepare for an exam, I often go to the university library with two close friends. First, I spend twenty minutes revising new words, and then I practise reading passages. Studying at a fixed time helps me stay focused without feeling stressed."
+      },
+      {
+        "id": "sp_02",
+        "partTitle": "Part 2: Solution Discussion (Thảo luận giải pháp)",
+        "timingInfo": "1 phút chuẩn bị + 2 phút nói • Chọn 1 trong 3 phương án và giải thích",
+        "outlineSteps": [
+          "Bước 1 – Mở bài chọn ngay phương án tốt nhất ('In my opinion, the best option is...').",
+          "Bước 2 – Nêu 2 lý do thuyết phục cho phương án đã chọn (chi phí, thời gian, tính thực tế).",
+          "Bước 3 – Giải thích ngắn gọn vì sao 2 phương án còn lại kém phù hợp hơn.",
+          "Bước 4 – Kết luận lại lựa chọn trong 1 câu."
+        ],
+        "sampleTopic": "Tình huống: Lớp muốn chọn hoạt động cuối tuần để luyện tiếng Anh (CLB công viên / xem phim phụ đề / học online)",
+        "sampleOutline": [
+          "Chọn: Tham gia CLB giao tiếp tiếng Anh ở công viên cuối tuần.",
+          "Ưu điểm: Miễn phí, thực hành phản xạ trực tiếp, kết bạn mới.",
+          "Hạn chế 2 lựa chọn kia: Xem phim ít cơ hội nói; học online dễ chán sau cả tuần ngồi màn hình."
+        ],
+        "sampleAnswer": "I think joining a weekend English club in the park is the best choice for our class. First of all, it gives us a real chance to speak with other students and visitors in a relaxed atmosphere. Second, it is completely free, which suits a student budget. Watching an English film at the cinema is fun, of course, but we mostly listen and do not practise speaking. Taking an extra online class is useful for grammar, yet after sitting in front of laptops all week, students prefer going outside. Therefore, the outdoor English club is the most practical option."
+      },
+      {
+        "id": "sp_03",
+        "partTitle": "Part 3: Topic Development (Phát triển chủ đề & Câu hỏi phụ)",
+        "timingInfo": "1 phút chuẩn bị + 3 phút nói • Trình bày 3 ý cho sẵn + 1–2 câu hỏi phụ",
+        "outlineSteps": [
+          "Bước 1 – Mở đầu bằng câu nêu quan điểm đồng tình hoặc nhấn mạnh tầm quan trọng của chủ đề.",
+          "Bước 2 – Triển khai lần lượt 3 ý gợi ý trên sơ đồ, mỗi ý 2–3 câu (ý chính + ví dụ).",
+          "Bước 3 – Kết luận ngắn gọn trước khi lắng nghe câu hỏi phụ.",
+          "Bước 4 – Trả lời câu hỏi phụ theo cấu trúc: Quan điểm -> Lý do -> Ví dụ ngắn."
+        ],
+        "sampleTopic": "Chủ đề: Học nhóm mang lại nhiều lợi ích cho sinh viên (chia sẻ kiến thức / tăng động lực / rèn giao tiếp)",
+        "sampleOutline": [
+          "Mở bài: Học nhóm là phương pháp hiệu quả ở bậc đại học.",
+          "Ý 1 (Chia sẻ kiến thức): Bạn giỏi phần này hỗ trợ bạn yếu phần kia.",
+          "Ý 2 (Tăng động lực): Có lịch hẹn rõ ràng giúp không trì hoãn.",
+          "Ý 3 (Rèn giao tiếp): Tập giải thích vấn đề rõ ràng và lắng nghe người khác."
+        ],
+        "sampleAnswer": "I strongly believe that group study brings many benefits to university students. First of all, it helps us share knowledge. Every student has different strengths, so when someone does not understand a difficult exercise, another member can explain it in a simple way. Secondly, studying in a group keeps us motivated. Having a fixed meeting time makes it harder to be lazy or delay our homework. Finally, group work improves communication skills because we learn how to express ideas clearly and listen politely to others. In short, when a group stays focused, studying together saves time and makes learning more enjoyable."
+      }
+    ],
+    "phraseGroups": [
+      {
+        "id": "pg_s_01",
+        "title": "Mẫu câu câu giờ tự nhiên khi đang nghĩ ý",
+        "phrases": [
+          {
+            "sentence": "That's an interesting question. Let me think for a second.",
+            "meaningVi": "Đó là một câu hỏi thú vị. Để tôi nghĩ một chút nhé."
+          },
+          {
+            "sentence": "To be honest, I haven't thought much about it, but I'd say...",
+            "meaningVi": "Thành thật mà nói tôi chưa nghĩ nhiều về điều này, nhưng tôi nghĩ là..."
+          },
+          {
+            "sentence": "Well, it depends on the situation, really.",
+            "meaningVi": "À, điều đó thực ra còn tùy vào hoàn cảnh nữa."
+          }
+        ]
+      },
+      {
+        "id": "pg_s_02",
+        "title": "Mẫu câu chọn và so sánh phương án (Part 2)",
+        "phrases": [
+          {
+            "sentence": "Among the three options, I believe ... is the most suitable choice.",
+            "meaningVi": "Trong ba lựa chọn, tôi tin rằng ... là phương án phù hợp nhất."
+          },
+          {
+            "sentence": "As for ..., although it sounds convenient, it can be quite costly.",
+            "meaningVi": "Về phương án ..., dù nghe có vẻ tiện nhưng nó khá tốn kém."
+          },
+          {
+            "sentence": "Compared with the other two choices, ... saves both time and money.",
+            "meaningVi": "So với hai lựa chọn còn lại, ... tiết kiệm cả thời gian lẫn tiền bạc."
+          }
+        ]
+      },
+      {
+        "id": "pg_s_03",
+        "title": "Mẫu câu phát triển ý & đưa ví dụ (Part 3)",
+        "phrases": [
+          {
+            "sentence": "The first point I'd like to mention is that...",
+            "meaningVi": "Điểm đầu tiên tôi muốn nhắc tới là..."
+          },
+          {
+            "sentence": "From my own experience, ...",
+            "meaningVi": "Từ trải nghiệm của bản thân tôi, ..."
+          },
+          {
+            "sentence": "All things considered, I think...",
+            "meaningVi": "Tổng kết lại mọi mặt, tôi cho rằng..."
+          }
+        ]
+      }
+    ]
+  }
+}
