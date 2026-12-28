@@ -9,7 +9,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:tlu_b1_daily/app.dart';
 import 'package:tlu_b1_daily/features/assessment/presentation/providers/attempt_history_provider.dart';
 import 'package:tlu_b1_daily/features/auth/presentation/providers/auth_provider.dart';
+import 'package:tlu_b1_daily/features/b1_materials/presentation/providers/materials_provider.dart';
 import 'package:tlu_b1_daily/features/exercises/presentation/providers/exercises_provider.dart';
+import 'package:tlu_b1_daily/features/habit_stats/data/repositories/habit_repository.dart';
+import 'package:tlu_b1_daily/features/habit_stats/presentation/providers/habit_provider.dart';
 import 'package:tlu_b1_daily/features/learning_path/data/repositories/learning_path_repository.dart';
 import 'package:tlu_b1_daily/features/learning_path/presentation/providers/learning_path_provider.dart';
 import 'package:tlu_b1_daily/features/profile/data/repositories/profile_repository.dart';
@@ -34,14 +37,24 @@ Session _session(String uid) {
   );
 }
 
-Widget _buildApp(AuthProvider auth) => MultiProvider(
+Widget _buildApp(
+  AuthProvider auth, {
+  MaterialsProvider? materialsProvider,
+  ExercisesProvider? exercisesProvider,
+}) => MultiProvider(
   providers: [
     ChangeNotifierProvider(create: (_) => auth),
-        ChangeNotifierProvider(create: (_) => ExercisesProvider()),
-        ChangeNotifierProxyProvider<AuthProvider, AttemptHistoryProvider>(
-          create: (_) => AttemptHistoryProvider(),
-          update: (_, auth, history) => history!..loadFor(auth.uid),
-        ),
+    ChangeNotifierProvider(create: (_) => HabitProvider(HabitRepository())),
+    ChangeNotifierProvider(
+      create: (_) => materialsProvider ?? MaterialsProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (_) => exercisesProvider ?? ExercisesProvider(),
+    ),
+    ChangeNotifierProxyProvider<AuthProvider, AttemptHistoryProvider>(
+      create: (_) => AttemptHistoryProvider(),
+      update: (_, auth, history) => history!..loadFor(auth.uid),
+    ),
         ChangeNotifierProxyProvider<AuthProvider, LearningPathProvider>(
           create: (_) => LearningPathProvider(
             repository: LearningPathRepository(supabaseReady: false),
@@ -120,13 +133,27 @@ void main() {
     await auth.initialize();
     await tester.pump();
 
-    await tester.pumpWidget(_buildApp(auth));
+    final materialsProvider = MaterialsProvider();
+    final exercisesProvider = ExercisesProvider();
+    await tester.runAsync(() async {
+      await materialsProvider.load();
+      await exercisesProvider.load();
+    });
+
+    await tester.pumpWidget(
+      _buildApp(
+        auth,
+        materialsProvider: materialsProvider,
+        exercisesProvider: exercisesProvider,
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('M5 - Thói quen và thống kê tiến độ'), findsOneWidget);
+    expect(find.text('Daily You'), findsOneWidget);
 
     await tester.tap(find.text('Tài liệu'));
     await tester.pumpAndSettle();
-    expect(find.text('M2 - Tài liệu tiếng Anh B1'), findsOneWidget);
+    expect(find.text('Tài liệu B1'), findsOneWidget);
+    expect(find.text('Hiển thị 6/6 tài liệu'), findsOneWidget);
 
     await tester.tap(find.text('Luyện tập'));
     await tester.pumpAndSettle();

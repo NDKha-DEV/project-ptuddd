@@ -1,0 +1,282 @@
+{
+  "id": "mat_vocab_01",
+  "title": "Từ vựng chủ đề Sinh hoạt & Học tập B1",
+  "skill": "vocabulary",
+  "kind": "vocabulary",
+  "topic": "Đời sống sinh viên, lớp học và thói quen hằng ngày",
+  "summary": "Bộ 30 từ vựng trình độ B1 thường gặp khi nói và viết về lịch học, ký túc xá, làm việc nhóm và quản lý thời gian của sinh viên.",
+  "estimatedMinutes": 15,
+  "sourceNote": "Tài liệu tham khảo do nhóm biên soạn",
+  "vocabItems": [
+    {
+      "id": "v01_01",
+      "word": "assignment",
+      "partOfSpeech": "n.",
+      "ipa": "/əˈsaɪn.mənt/",
+      "meaningVi": "bài tập lớn, nhiệm vụ học tập được giao",
+      "example": "We have to submit our group assignment before Friday evening.",
+      "exampleVi": "Chúng tôi phải nộp bài tập nhóm trước tối thứ Sáu."
+    },
+    {
+      "id": "v01_02",
+      "word": "attendance",
+      "partOfSpeech": "n.",
+      "ipa": "/əˈten.dəns/",
+      "meaningVi": "sự có mặt, điểm danh trên lớp",
+      "example": "Regular attendance is required if you want to take the final exam.",
+      "exampleVi": "Đi học đầy đủ là điều kiện bắt buộc nếu bạn muốn dự thi cuối kỳ."
+    },
+    {
+      "id": "v01_03",
+      "word": "campus",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈkæm.pəs/",
+      "meaningVi": "khuôn viên trường đại học",
+      "example": "There are plenty of shady trees and benches across the campus.",
+      "exampleVi": "Có rất nhiều cây râm mát và ghế đá khắp khuôn viên trường."
+    },
+    {
+      "id": "v01_04",
+      "word": "canteen",
+      "partOfSpeech": "n.",
+      "ipa": "/kænˈtiːn/",
+      "meaningVi": "căng tin, nhà ăn trong trường",
+      "example": "Most students have a quick lunch at the canteen between classes.",
+      "exampleVi": "Hầu hết sinh viên ăn trưa nhanh ở căng tin giữa các tiết học."
+    },
+    {
+      "id": "v01_05",
+      "word": "concentrate",
+      "partOfSpeech": "v.",
+      "ipa": "/ˈkɒn.sən.treɪt/",
+      "meaningVi": "tập trung tinh thần",
+      "example": "I turn off phone notifications so I can concentrate on my reading.",
+      "exampleVi": "Tôi tắt thông báo điện thoại để có thể tập trung đọc bài."
+    },
+    {
+      "id": "v01_06",
+      "word": "curriculum",
+      "partOfSpeech": "n.",
+      "ipa": "/kəˈrɪk.jə.ləm/",
+      "meaningVi": "chương trình đào tạo, khung môn học",
+      "example": "Practical communication skills are now part of the English curriculum.",
+      "exampleVi": "Kỹ năng giao tiếp thực hành hiện đã nằm trong chương trình tiếng Anh."
+    },
+    {
+      "id": "v01_07",
+      "word": "deadline",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈded.laɪn/",
+      "meaningVi": "hạn chót nộp bài hoặc hoàn thành việc",
+      "example": "Let's plan early so we do not miss the project deadline.",
+      "exampleVi": "Hãy lên kế hoạch sớm để chúng ta không bị trễ hạn chót dự án."
+    },
+    {
+      "id": "v01_08",
+      "word": "dormitory",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈdɔː.mɪ.tər.i/",
+      "meaningVi": "ký túc xá sinh viên",
+      "example": "Living in the dormitory helps first-year students save money on rent.",
+      "exampleVi": "Ở ký túc xá giúp sinh viên năm nhất tiết kiệm tiền thuê nhà."
+    },
+    {
+      "id": "v01_09",
+      "word": "encourage",
+      "partOfSpeech": "v.",
+      "ipa": "/ɪnˈkʌr.ɪdʒ/",
+      "meaningVi": "khuyến khích, động viên",
+      "example": "Our lecturer always encourages us to ask questions in English.",
+      "exampleVi": "Giảng viên của chúng tôi luôn khuyến khích sinh viên đặt câu hỏi bằng tiếng Anh."
+    },
+    {
+      "id": "v01_10",
+      "word": "extracurricular",
+      "partOfSpeech": "adj.",
+      "ipa": "/ˌek.strə.kəˈrɪk.jə.lər/",
+      "meaningVi": "ngoại khóa (ngoài giờ học chính thức)",
+      "example": "Joining extracurricular clubs is a great way to build confidence.",
+      "exampleVi": "Tham gia các câu lạc bộ ngoại khóa là cách tuyệt vời để rèn sự tự tin."
+    },
+    {
+      "id": "v01_11",
+      "word": "faculty",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈfæk.əl.ti/",
+      "meaningVi": "khoa (trong trường đại học)",
+      "example": "The Information Technology faculty organises a coding contest every autumn.",
+      "exampleVi": "Khoa Công nghệ thông tin tổ chức cuộc thi lập trình vào mỗi mùa thu."
+    },
+    {
+      "id": "v01_12",
+      "word": "flexible",
+      "partOfSpeech": "adj.",
+      "ipa": "/ˈflek.sə.bəl/",
+      "meaningVi": "linh hoạt, dễ điều chỉnh",
+      "example": "Online study modules give working students a more flexible schedule.",
+      "exampleVi": "Các học phần trực tuyến mang lại lịch học linh hoạt hơn cho sinh viên đi làm."
+    },
+    {
+      "id": "v01_13",
+      "word": "graduate",
+      "partOfSpeech": "v.",
+      "ipa": "/ˈɡrædʒ.u.eɪt/",
+      "meaningVi": "tốt nghiệp đại học, cao đẳng",
+      "example": "She plans to apply for a civil engineering job after she graduates.",
+      "exampleVi": "Cô ấy dự định ứng tuyển vào công việc kỹ thuật xây dựng sau khi tốt nghiệp."
+    },
+    {
+      "id": "v01_14",
+      "word": "habit",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈhæb.ɪt/",
+      "meaningVi": "thói quen hằng ngày",
+      "example": "Reviewing ten new words every morning is a useful study habit.",
+      "exampleVi": "Ôn mười từ mới mỗi sáng là một thói quen học tập hữu ích."
+    },
+    {
+      "id": "v01_15",
+      "word": "improve",
+      "partOfSpeech": "v.",
+      "ipa": "/ɪmˈpruːv/",
+      "meaningVi": "cải thiện, nâng cao",
+      "example": "Listening to short English talks daily will improve your comprehension.",
+      "exampleVi": "Nghe các bài nói tiếng Anh ngắn mỗi ngày sẽ cải thiện khả năng nghe hiểu."
+    },
+    {
+      "id": "v01_16",
+      "word": "independent",
+      "partOfSpeech": "adj.",
+      "ipa": "/ˌɪn.dɪˈpen.dənt/",
+      "meaningVi": "tự lập, không phụ thuộc",
+      "example": "Moving away from home taught him to become more independent.",
+      "exampleVi": "Việc sống xa nhà đã dạy cậu ấy trở nên tự lập hơn."
+    },
+    {
+      "id": "v01_17",
+      "word": "lecture",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈlek.tʃər/",
+      "meaningVi": "bài giảng trên giảng đường",
+      "example": "I took detailed notes during yesterday's economics lecture.",
+      "exampleVi": "Tôi đã ghi chép cẩn thận trong buổi giảng môn kinh tế hôm qua."
+    },
+    {
+      "id": "v01_18",
+      "word": "manage",
+      "partOfSpeech": "v.",
+      "ipa": "/ˈmæn.ɪdʒ/",
+      "meaningVi": "quản lý, xoay xở sắp xếp",
+      "example": "Students need to manage their time carefully during exam season.",
+      "exampleVi": "Sinh viên cần quản lý thời gian cẩn thận trong mùa thi."
+    },
+    {
+      "id": "v01_19",
+      "word": "note-taking",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈnəʊtˌteɪ.kɪŋ/",
+      "meaningVi": "việc ghi chép ý chính",
+      "example": "Good note-taking makes revising before exams much faster.",
+      "exampleVi": "Kỹ năng ghi chép tốt giúp việc ôn tập trước kỳ thi nhanh hơn nhiều."
+    },
+    {
+      "id": "v01_20",
+      "word": "part-time",
+      "partOfSpeech": "adj.",
+      "ipa": "/ˌpɑːtˈtaɪm/",
+      "meaningVi": "bán thời gian (làm thêm theo ca)",
+      "example": "He works part-time at a bookshop on weekend evenings.",
+      "exampleVi": "Cậu ấy làm bán thời gian tại một hiệu sách vào các tối cuối tuần."
+    },
+    {
+      "id": "v01_21",
+      "word": "participate",
+      "partOfSpeech": "v.",
+      "ipa": "/pɑːˈtɪs.ɪ.peɪt/",
+      "meaningVi": "tham gia, góp mặt vào hoạt động",
+      "example": "All freshmen are invited to participate in the orientation workshop.",
+      "exampleVi": "Tất cả sinh viên năm nhất được mời tham gia buổi hội thảo định hướng."
+    },
+    {
+      "id": "v01_22",
+      "word": "prepare",
+      "partOfSpeech": "v.",
+      "ipa": "/prɪˈpeər/",
+      "meaningVi": "chuẩn bị",
+      "example": "We spent two hours preparing slides for Monday's presentation.",
+      "exampleVi": "Chúng tôi dành hai tiếng để chuẩn bị trang trình chiếu cho buổi thuyết trình thứ Hai."
+    },
+    {
+      "id": "v01_23",
+      "word": "presentation",
+      "partOfSpeech": "n.",
+      "ipa": "/ˌprez.ənˈteɪ.ʃən/",
+      "meaningVi": "bài thuyết trình",
+      "example": "Speak clearly and keep eye contact during your class presentation.",
+      "exampleVi": "Hãy nói rõ ràng và giữ giao tiếp bằng mắt khi thuyết trình trên lớp."
+    },
+    {
+      "id": "v01_24",
+      "word": "priority",
+      "partOfSpeech": "n.",
+      "ipa": "/praɪˈɒr.ə.ti/",
+      "meaningVi": "sự ưu tiên hàng đầu",
+      "example": "Even when you work extra hours, your studies should stay a top priority.",
+      "exampleVi": "Ngay cả khi làm thêm giờ, việc học vẫn nên là ưu tiên hàng đầu."
+    },
+    {
+      "id": "v01_25",
+      "word": "revise",
+      "partOfSpeech": "v.",
+      "ipa": "/rɪˈvaɪz/",
+      "meaningVi": "ôn tập, xem lại kiến thức",
+      "example": "I usually revise key grammar rules with a study partner.",
+      "exampleVi": "Tôi thường ôn lại các quy tắc ngữ pháp trọng tâm cùng bạn học."
+    },
+    {
+      "id": "v01_26",
+      "word": "roommate",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈruːm.meɪt/",
+      "meaningVi": "bạn cùng phòng",
+      "example": "My roommate and I share the chores equally every week.",
+      "exampleVi": "Tôi và bạn cùng phòng chia đều việc nhà mỗi tuần."
+    },
+    {
+      "id": "v01_27",
+      "word": "routine",
+      "partOfSpeech": "n.",
+      "ipa": "/ruːˈtiːn/",
+      "meaningVi": "nếp sinh hoạt, lịch trình lặp lại hằng ngày",
+      "example": "Keeping a steady morning routine helps me feel energetic all day.",
+      "exampleVi": "Duy trì thói quen buổi sáng ổn định giúp tôi tràn đầy năng lượng cả ngày."
+    },
+    {
+      "id": "v01_28",
+      "word": "scholarship",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈskɒl.ə.ʃɪp/",
+      "meaningVi": "học bổng",
+      "example": "Studying hard gave her a chance to win a merit scholarship.",
+      "exampleVi": "Việc học chăm chỉ đã mang lại cho cô ấy cơ hội nhận học bổng khuyến khích."
+    },
+    {
+      "id": "v01_29",
+      "word": "semester",
+      "partOfSpeech": "n.",
+      "ipa": "/sɪˈmes.tər/",
+      "meaningVi": "học kỳ",
+      "example": "This semester includes four core courses and one practical lab.",
+      "exampleVi": "Học kỳ này gồm bốn môn cơ sở ngành và một học phần thực hành."
+    },
+    {
+      "id": "v01_30",
+      "word": "timetable",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈtaɪmˌteɪ.bəl/",
+      "meaningVi": "thời khóa biểu",
+      "example": "Check the updated timetable on the student portal before Monday.",
+      "exampleVi": "Hãy kiểm tra thời khóa biểu cập nhật trên cổng sinh viên trước thứ Hai."
+    }
+  ]
+}

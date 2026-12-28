@@ -7,8 +7,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:tlu_b1_daily/app.dart';
+import 'package:tlu_b1_daily/features/assessment/presentation/providers/attempt_history_provider.dart';
 import 'package:tlu_b1_daily/features/auth/presentation/providers/auth_provider.dart';
 import 'package:tlu_b1_daily/features/auth/presentation/screens/login_screen.dart';
+import 'package:tlu_b1_daily/features/b1_materials/presentation/providers/materials_provider.dart';
+import 'package:tlu_b1_daily/features/exercises/presentation/providers/exercises_provider.dart';
+import 'package:tlu_b1_daily/features/habit_stats/data/repositories/habit_repository.dart';
+import 'package:tlu_b1_daily/features/habit_stats/presentation/providers/habit_provider.dart';
 import 'package:tlu_b1_daily/features/learning_path/data/repositories/learning_path_repository.dart';
 import 'package:tlu_b1_daily/features/learning_path/presentation/providers/learning_path_provider.dart';
 import 'package:tlu_b1_daily/features/profile/data/repositories/profile_repository.dart';
@@ -38,6 +43,13 @@ Widget buildIntegrationApp(AuthProvider auth, ProfileTable table) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider.value(value: auth),
+      ChangeNotifierProvider(create: (_) => HabitProvider(HabitRepository())),
+      ChangeNotifierProvider(create: (_) => MaterialsProvider()),
+      ChangeNotifierProvider(create: (_) => ExercisesProvider()),
+      ChangeNotifierProxyProvider<AuthProvider, AttemptHistoryProvider>(
+        create: (_) => AttemptHistoryProvider(),
+        update: (_, auth, history) => history!..loadFor(auth.uid),
+      ),
       ChangeNotifierProxyProvider<AuthProvider, LearningPathProvider>(
         create:
             (_) => LearningPathProvider(

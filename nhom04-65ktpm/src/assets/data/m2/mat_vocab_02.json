@@ -1,0 +1,282 @@
+{
+  "id": "mat_vocab_02",
+  "title": "Từ vựng chủ đề Du lịch & Giao tiếp Hà Nội",
+  "skill": "vocabulary",
+  "kind": "vocabulary",
+  "topic": "Di chuyển, tham quan, ăn uống và giao lưu tại Hà Nội",
+  "summary": "Bộ 30 từ vựng trình độ B1 hỗ trợ đặt vé, hỏi đường, giới thiệu văn hóa - ẩm thực Hà Nội và tham gia các buổi giao lưu tiếng Anh.",
+  "estimatedMinutes": 15,
+  "sourceNote": "Tài liệu tham khảo do nhóm biên soạn",
+  "vocabItems": [
+    {
+      "id": "v02_01",
+      "word": "accommodation",
+      "partOfSpeech": "n.",
+      "ipa": "/əˌkɒm.əˈdeɪ.ʃən/",
+      "meaningVi": "chỗ ở, nơi lưu trú",
+      "example": "Visitors can find affordable accommodation near the Old Quarter.",
+      "exampleVi": "Du khách có thể tìm chỗ ở giá hợp lý gần khu Phố cổ."
+    },
+    {
+      "id": "v02_02",
+      "word": "architecture",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈɑː.kɪ.tek.tʃər/",
+      "meaningVi": "kiến trúc",
+      "example": "The Temple of Literature is famous for its traditional Vietnamese architecture.",
+      "exampleVi": "Văn Miếu - Quốc Tử Giám nổi tiếng với kiến trúc truyền thống Việt Nam."
+    },
+    {
+      "id": "v02_03",
+      "word": "atmosphere",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈæt.mə.sfɪər/",
+      "meaningVi": "bầu không khí, không gian cảm nhận",
+      "example": "Walking around Hoan Kiem Lake on Sunday morning has a peaceful atmosphere.",
+      "exampleVi": "Đi dạo quanh hồ Hoàn Kiếm vào sáng Chủ nhật có bầu không khí rất yên bình."
+    },
+    {
+      "id": "v02_04",
+      "word": "attraction",
+      "partOfSpeech": "n.",
+      "ipa": "/əˈtræk.ʃən/",
+      "meaningVi": "điểm tham quan, điểm thu hút du khách",
+      "example": "Ho Chi Minh Mausoleum is a popular attraction for both locals and tourists.",
+      "exampleVi": "Lăng Chủ tịch Hồ Chí Minh là điểm tham quan nổi tiếng với cả người dân và du khách."
+    },
+    {
+      "id": "v02_05",
+      "word": "bargain",
+      "partOfSpeech": "v.",
+      "ipa": "/ˈbɑː.ɡɪn/",
+      "meaningVi": "mặc cả, trả giá (danh từ: món hời)",
+      "example": "You can politely bargain when buying souvenirs at a night market.",
+      "exampleVi": "Bạn có thể lịch sự trả giá khi mua đồ lưu niệm ở chợ đêm."
+    },
+    {
+      "id": "v02_06",
+      "word": "brochure",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈbrəʊ.ʃər/",
+      "meaningVi": "tờ gấp giới thiệu thông tin du lịch",
+      "example": "The museum reception gave us a helpful brochure in English.",
+      "exampleVi": "Quầy lễ tân bảo tàng đã phát cho chúng tôi một tờ giới thiệu bằng tiếng Anh."
+    },
+    {
+      "id": "v02_07",
+      "word": "convenient",
+      "partOfSpeech": "adj.",
+      "ipa": "/kənˈviː.ni.ənt/",
+      "meaningVi": "thuận tiện, tiện lợi",
+      "example": "Taking the bus from Tay Son Street to the city centre is very convenient.",
+      "exampleVi": "Đi xe buýt từ phố Tây Sơn vào trung tâm thành phố rất thuận tiện."
+    },
+    {
+      "id": "v02_08",
+      "word": "crowded",
+      "partOfSpeech": "adj.",
+      "ipa": "/ˈkraʊ.dɪd/",
+      "meaningVi": "đông đúc, chật kín người",
+      "example": "The walking street gets quite crowded on Saturday nights.",
+      "exampleVi": "Phố đi bộ trở nên khá đông đúc vào các tối thứ Bảy."
+    },
+    {
+      "id": "v02_09",
+      "word": "cuisine",
+      "partOfSpeech": "n.",
+      "ipa": "/kwɪˈziːn/",
+      "meaningVi": "ẩm thực, phong cách nấu ăn",
+      "example": "Hanoi cuisine is well known for pho, bun cha and egg coffee.",
+      "exampleVi": "Ẩm thực Hà Nội nổi tiếng với phở, bún chả và cà phê trứng."
+    },
+    {
+      "id": "v02_10",
+      "word": "culture",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈkʌl.tʃər/",
+      "meaningVi": "văn hóa",
+      "example": "Joining a walking tour is a friendly way to share local culture.",
+      "exampleVi": "Tham gia tour đi bộ là cách thân thiện để chia sẻ văn hóa địa phương."
+    },
+    {
+      "id": "v02_11",
+      "word": "departure",
+      "partOfSpeech": "n.",
+      "ipa": "/dɪˈpɑː.tʃər/",
+      "meaningVi": "giờ/sự khởi hành",
+      "example": "Passengers should arrive at the train station thirty minutes before departure.",
+      "exampleVi": "Hành khách nên có mặt tại ga tàu trước giờ khởi hành ba mươi phút."
+    },
+    {
+      "id": "v02_12",
+      "word": "destination",
+      "partOfSpeech": "n.",
+      "ipa": "/ˌdes.tɪˈneɪ.ʃən/",
+      "meaningVi": "điểm đến",
+      "example": "Bat Trang pottery village is an easy half-day destination from Hanoi.",
+      "exampleVi": "Làng gốm Bát Tràng là điểm đến dễ đi trong nửa ngày từ Hà Nội."
+    },
+    {
+      "id": "v02_13",
+      "word": "direction",
+      "partOfSpeech": "n.",
+      "ipa": "/daɪˈrek.ʃən/",
+      "meaningVi": "phương hướng, chỉ dẫn đường đi",
+      "example": "A student volunteer kindly gave the tourists directions to the post office.",
+      "exampleVi": "Một sinh viên tình nguyện đã nhiệt tình chỉ đường cho du khách tới bưu điện."
+    },
+    {
+      "id": "v02_14",
+      "word": "distance",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈdɪs.təns/",
+      "meaningVi": "khoảng cách",
+      "example": "Most sights in the Old Quarter are within walking distance.",
+      "exampleVi": "Hầu hết các điểm tham quan ở Phố cổ đều nằm trong khoảng cách đi bộ được."
+    },
+    {
+      "id": "v02_15",
+      "word": "exchange",
+      "partOfSpeech": "v.",
+      "ipa": "/ɪksˈtʃeɪndʒ/",
+      "meaningVi": "trao đổi, đổi tiền",
+      "example": "Students meet foreigners at the park to exchange stories and practise English.",
+      "exampleVi": "Sinh viên gặp người nước ngoài tại công viên để trò chuyện và luyện tiếng Anh."
+    },
+    {
+      "id": "v02_16",
+      "word": "experience",
+      "partOfSpeech": "n.",
+      "ipa": "/ɪkˈspɪə.ri.əns/",
+      "meaningVi": "trải nghiệm, kinh nghiệm",
+      "example": "Guiding an international visitor was an unforgettable experience for me.",
+      "exampleVi": "Dẫn đường cho một vị khách quốc tế là trải nghiệm khó quên đối với tôi."
+    },
+    {
+      "id": "v02_17",
+      "word": "explore",
+      "partOfSpeech": "v.",
+      "ipa": "/ɪkˈsplɔːr/",
+      "meaningVi": "khám phá, tìm hiểu",
+      "example": "We spent the whole afternoon exploring small alleys in Hanoi.",
+      "exampleVi": "Chúng tôi dành cả buổi chiều để khám phá những con ngõ nhỏ ở Hà Nội."
+    },
+    {
+      "id": "v02_18",
+      "word": "festival",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈfes.tɪ.vəl/",
+      "meaningVi": "lễ hội",
+      "example": "Hang Ma Street becomes colourful before the Mid-Autumn Festival.",
+      "exampleVi": "Phố Hàng Mã trở nên rực rỡ sắc màu trước dịp Tết Trung thu."
+    },
+    {
+      "id": "v02_19",
+      "word": "friendly",
+      "partOfSpeech": "adj.",
+      "ipa": "/ˈfrend.li/",
+      "meaningVi": "thân thiện, dễ mến",
+      "example": "Tourists often say that local shopkeepers are warm and friendly.",
+      "exampleVi": "Du khách thường nhận xét rằng người bán hàng địa phương rất niềm nở và thân thiện."
+    },
+    {
+      "id": "v02_20",
+      "word": "heritage",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈher.ɪ.tɪdʒ/",
+      "meaningVi": "di sản văn hóa, lịch sử",
+      "example": "The Imperial Citadel of Thang Long is a UNESCO World Heritage site.",
+      "exampleVi": "Hoàng thành Thăng Long là di sản thế giới được UNESCO công nhận."
+    },
+    {
+      "id": "v02_21",
+      "word": "hospitality",
+      "partOfSpeech": "n.",
+      "ipa": "/ˌhɒs.pɪˈtæl.ə.ti/",
+      "meaningVi": "lòng hiếu khách",
+      "example": "Vietnamese hospitality makes visitors feel welcome from the first day.",
+      "exampleVi": "Lòng hiếu khách của người Việt khiến du khách cảm thấy được chào đón ngay từ ngày đầu."
+    },
+    {
+      "id": "v02_22",
+      "word": "itinerary",
+      "partOfSpeech": "n.",
+      "ipa": "/aɪˈtɪn.ər.ər.i/",
+      "meaningVi": "lịch trình chuyến đi",
+      "example": "Our half-day itinerary starts at West Lake and ends at the Opera House.",
+      "exampleVi": "Lịch trình nửa ngày của chúng tôi bắt đầu ở Hồ Tây và kết thúc tại Nhà hát Lớn."
+    },
+    {
+      "id": "v02_23",
+      "word": "landmark",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈlænd.mɑːk/",
+      "meaningVi": "địa danh, công trình biểu tượng",
+      "example": "Turtle Tower is one of the best-known landmarks in the capital.",
+      "exampleVi": "Tháp Rùa là một trong những địa danh nổi tiếng nhất của thủ đô."
+    },
+    {
+      "id": "v02_24",
+      "word": "passenger",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈpæs.ən.dʒər/",
+      "meaningVi": "hành khách",
+      "example": "Every passenger must wear a helmet when travelling by motorbike taxi.",
+      "exampleVi": "Mọi hành khách đều phải đội mũ bảo hiểm khi đi xe ôm."
+    },
+    {
+      "id": "v02_25",
+      "word": "polite",
+      "partOfSpeech": "adj.",
+      "ipa": "/pəˈlaɪt/",
+      "meaningVi": "lịch sự, lễ phép",
+      "example": "Starting with 'Excuse me' is a polite way to open a conversation.",
+      "exampleVi": "Bắt đầu bằng 'Excuse me' là cách lịch sự để mở đầu cuộc trò chuyện."
+    },
+    {
+      "id": "v02_26",
+      "word": "recommend",
+      "partOfSpeech": "v.",
+      "ipa": "/ˌrek.əˈmend/",
+      "meaningVi": "gợi ý, giới thiệu nên thử",
+      "example": "Could you recommend a quiet café with good iced coffee nearby?",
+      "exampleVi": "Bạn có thể gợi ý một quán cà phê yên tĩnh có cà phê đá ngon gần đây không?"
+    },
+    {
+      "id": "v02_27",
+      "word": "reserve",
+      "partOfSpeech": "v.",
+      "ipa": "/rɪˈzɜːv/",
+      "meaningVi": "đặt trước (vé, phòng, bàn)",
+      "example": "It is smart to reserve train seats a week ahead on public holidays.",
+      "exampleVi": "Đặt trước vé tàu một tuần vào dịp lễ là lựa chọn khôn ngoan."
+    },
+    {
+      "id": "v02_28",
+      "word": "souvenir",
+      "partOfSpeech": "n.",
+      "ipa": "/ˌsuː.vənˈɪər/",
+      "meaningVi": "quà lưu niệm",
+      "example": "She bought a small ceramic cup as a souvenir for her sister.",
+      "exampleVi": "Cô ấy mua một chiếc cốc gốm nhỏ làm quà lưu niệm cho em gái."
+    },
+    {
+      "id": "v02_29",
+      "word": "traffic",
+      "partOfSpeech": "n.",
+      "ipa": "/ˈtræf.ɪk/",
+      "meaningVi": "giao thông, xe cộ đi lại",
+      "example": "Allow extra time in the morning because rush-hour traffic can be heavy.",
+      "exampleVi": "Hãy trừ hao thêm thời gian vào buổi sáng vì giao thông giờ cao điểm khá đông."
+    },
+    {
+      "id": "v02_30",
+      "word": "volunteer",
+      "partOfSpeech": "n.",
+      "ipa": "/ˌvɒl.ənˈtɪər/",
+      "meaningVi": "tình nguyện viên",
+      "example": "As a tour volunteer, I practise speaking English every Sunday morning.",
+      "exampleVi": "Là tình nguyện viên dẫn tour, tôi luyện nói tiếng Anh vào mỗi sáng Chủ nhật."
+    }
+  ]
+}

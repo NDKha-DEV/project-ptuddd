@@ -1,0 +1,73 @@
+{
+  "id": "mat_listen_01",
+  "title": "Chiến lược nghe hiểu hội thoại & thông báo ngắn B1",
+  "skill": "listening",
+  "kind": "listening",
+  "topic": "Kỹ năng xử lý hội thoại ngắn và bài nói thông báo trình độ B1",
+  "summary": "Hướng dẫn từng bước đọc trước câu hỏi, phát hiện bẫy thông tin nhiễu, nghe chi tiết thời gian - địa điểm và ghi chú nhanh khi làm bài nghe B1.",
+  "estimatedMinutes": 15,
+  "sourceNote": "Tài liệu tham khảo do nhóm biên soạn",
+  "strategySections": [
+    {
+      "id": "ls_01",
+      "title": "1. Chuẩn bị 15 giây trước khi băng chạy",
+      "descriptionVi": "Đừng nghe thụ động từ đầu. Tận dụng khoảng thời gian hướng dẫn đầu giờ để xác định loại thông tin cần bắt.",
+      "steps": [
+        "Đọc câu hỏi trước và gạch chân từ để hỏi (Where, When, Why, How much, Who).",
+        "So sánh 4 phương án A/B/C/D để thấy điểm khác nhau cốt lõi (ví dụ khác giờ: 7 a.m. vs 7 p.m., hay khác địa điểm).",
+        "Dự đoán các cách diễn đạt đồng nghĩa (paraphrase) có thể xuất hiện trong băng, ví dụ 'expensive' có thể được nói thành 'cost too much'."
+      ],
+      "trapExamples": []
+    },
+    {
+      "id": "ls_02",
+      "title": "2. Nhận diện bẫy đổi ý và thông tin gây nhiễu (Part 1)",
+      "descriptionVi": "Trong hội thoại ngắn B1, hầu hết các phương án nhiễu đều xuất hiện trong băng dưới dạng gợi ý bị từ chối hoặc kế hoạch cũ đã đổi.",
+      "steps": [
+        "Cảnh giác ngay khi nghe các từ chuyển ý: 'Actually', 'However', 'I'd prefer', 'Instead', 'Used to', 'Originally'.",
+        "Đừng chọn vội ngay khi nghe thấy từ trùng với đáp án đầu tiên; hãy chờ xem người kia đồng ý hay từ chối.",
+        "Phân biệt việc đã xảy ra (quá khứ), việc đang làm (hiện tại) và dự định chưa chốt."
+      ],
+      "trapExamples": [
+        {
+          "label": "Bẫy gợi ý rồi đổi phương án",
+          "snippet": "A: Shall we meet at the main library at 3? — B: It's under repair this week. Let's use the study room on the second floor instead.",
+          "explanationVi": "Từ 'library' xuất hiện trước để đánh lạc hướng, nhưng bị từ chối vì đang sửa ('under repair'). Từ khóa 'instead' chốt địa điểm đúng là 'study room'."
+        },
+        {
+          "label": "Bẫy con số ban đầu vs. con số cuối cùng",
+          "snippet": "The jacket was 600,000 dong originally, but it's half price today, and with your student card we take off another 50,000.",
+          "explanationVi": "Nếu câu hỏi hỏi số tiền phải trả, cần tính đủ bước giảm giá (600 -> 300 -> 250 nghìn), tránh chọn ngay con số đầu tiên nghe được."
+        }
+      ]
+    },
+    {
+      "id": "ls_03",
+      "title": "3. Chiến lược nghe thông báo & bài nói dài (Part 2)",
+      "descriptionVi": "Bài nói dài thường theo trình tự đúng với thứ tự câu hỏi. Nắm các từ chỉ dẫn sẽ giúp bạn không bị lạc mạch.",
+      "steps": [
+        "Lắng nghe từ nối mở ý mới: 'First of all', 'Secondly', 'Another point', 'Finally', 'Before I finish'.",
+        "Ghi chú thật ngắn gọn (từ khóa, chữ viết tắt, số) thay vì cố chép cả câu khiến bỏ lỡ ý sau.",
+        "Nếu lỡ mất một câu, bỏ qua ngay và chuyển mắt sang câu hỏi tiếp theo để không mất dây chuyền cả đoạn."
+      ],
+      "trapExamples": [
+        {
+          "label": "Bẫy phủ định điều quen thuộc",
+          "snippet": "You can collect your student cards from Building C, not from your faculty office as some new students expect.",
+          "explanationVi": "Nghe kỹ cụm 'not from...' hoặc 'rather than...' vì đề B1 thường hỏi đúng nơi cần tới và đặt bẫy bằng nơi quen thuộc."
+        }
+      ]
+    },
+    {
+      "id": "ls_04",
+      "title": "4. Tự kiểm tra nhanh sau mỗi lần nghe",
+      "descriptionVi": "Nếu được nghe hai lần, phân chia rõ nhiệm vụ cho từng lượt nghe để tối ưu độ chính xác.",
+      "steps": [
+        "Lượt 1: Bắt ý chính và chọn đáp án tạm thời cho từng câu.",
+        "Lượt 2: Tập trung kiểm tra lại những câu còn phân vân, chú ý các chi tiết nhỏ như số đếm, ngày trong tuần, thái độ đồng ý hay phản đối.",
+        "Không để trống bất kỳ câu nào trước khi hết giờ."
+      ],
+      "trapExamples": []
+    }
+  ]
+}

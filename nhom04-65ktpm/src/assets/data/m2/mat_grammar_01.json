@@ -1,0 +1,175 @@
+{
+  "id": "mat_grammar_01",
+  "title": "Ngữ pháp cốt lõi: Thì & Mệnh đề quan hệ B1",
+  "skill": "reading",
+  "kind": "grammar",
+  "topic": "Các thì thường gặp trong bài Đọc/Viết và Mệnh đề quan hệ B1",
+  "summary": "Hệ thống hóa 4 nhóm thì hay xuất hiện nhất trong đề B1 cùng cách dùng đại từ quan hệ who, which, that, whose, where, when và lỗi sai cần tránh.",
+  "estimatedMinutes": 20,
+  "sourceNote": "Tài liệu tham khảo do nhóm biên soạn",
+  "grammarPoints": [
+    {
+      "id": "gram_01",
+      "title": "1. Hiện tại đơn & Hiện tại tiếp diễn",
+      "formula": "HTĐ: S + V(s/es) | HTTD: S + am/is/are + V-ing",
+      "explanationVi": "Hiện tại đơn diễn tả thói quen lặp lại, sự thật hiển nhiên hoặc lịch trình cố định (giờ tàu, giờ mở cửa thư viện). Hiện tại tiếp diễn diễn tả hành động đang xảy ra ngay lúc nói, xu hướng tạm thời hoặc kế hoạch cá nhân đã sắp xếp chắc chắn trong tương lai gần.",
+      "signalWords": [
+        "HTĐ: usually, often, every day, twice a week, always",
+        "HTTD: now, right now, at the moment, this week, these days"
+      ],
+      "examples": [
+        {
+          "sentence": "The university library opens at 7 a.m. on weekdays.",
+          "meaningVi": "Thư viện trường mở cửa lúc 7 giờ sáng các ngày trong tuần (lịch cố định)."
+        },
+        {
+          "sentence": "I am sharing a room with two classmates this semester.",
+          "meaningVi": "Học kỳ này tôi đang ở ghép phòng với hai bạn cùng lớp (tình huống tạm thời)."
+        },
+        {
+          "sentence": "We are meeting the English club leader at 4 p.m. today.",
+          "meaningVi": "Chiều nay lúc 4 giờ chúng tôi sẽ gặp trưởng câu lạc bộ tiếng Anh (kế hoạch đã hẹn)."
+        }
+      ],
+      "mistakes": [
+        {
+          "wrong": "I am knowing the answer to this question.",
+          "correct": "I know the answer to this question.",
+          "noteVi": "Động từ chỉ nhận thức, sở hữu, cảm xúc (know, believe, want, belong, prefer) không chia tiếp diễn."
+        },
+        {
+          "wrong": "She go to the gym every Saturday.",
+          "correct": "She goes to the gym every Saturday.",
+          "noteVi": "Chủ ngữ ngôi thứ ba số ít (he, she, it) ở hiện tại đơn phải thêm -s/-es."
+        }
+      ]
+    },
+    {
+      "id": "gram_02",
+      "title": "2. Quá khứ đơn & Quá khứ tiếp diễn",
+      "formula": "QKĐ: S + V2/ed | QKTD: S + was/were + V-ing",
+      "explanationVi": "Quá khứ đơn dùng cho hành động đã xảy ra và chấm dứt hoàn toàn tại một mốc thời gian trong quá khứ. Quá khứ tiếp diễn diễn tả hành động đang diễn ra tại một thời điểm cụ thể trong quá khứ, hoặc làm nền cho một hành động khác xen vào (dùng với when/while).",
+      "signalWords": [
+        "QKĐ: yesterday, last week, two days ago, in 2024, when I was a child",
+        "QKTD: at 8 p.m. last night, while, when + QKĐ"
+      ],
+      "examples": [
+        {
+          "sentence": "I moved into the dormitory last September.",
+          "meaningVi": "Tôi đã chuyển vào ký túc xá hồi tháng Chín năm ngoái."
+        },
+        {
+          "sentence": "While we were waiting for the bus, it suddenly started to rain.",
+          "meaningVi": "Trong lúc chúng tôi đang đợi xe buýt thì trời bất ngờ đổ mưa."
+        }
+      ],
+      "mistakes": [
+        {
+          "wrong": "Did you went to Da Lat last summer?",
+          "correct": "Did you go to Da Lat last summer?",
+          "noteVi": "Trong câu hỏi hoặc phủ định quá khứ đơn có trợ động từ did/didn't, động từ chính trở về nguyên mẫu."
+        }
+      ]
+    },
+    {
+      "id": "gram_03",
+      "title": "3. Hiện tại hoàn thành vs. Quá khứ đơn",
+      "formula": "HTHT: S + have/has + V3/ed",
+      "explanationVi": "Hiện tại hoàn thành nhấn mạnh trải nghiệm tính tới hiện tại (không rõ thời điểm), hành động bắt đầu từ quá khứ kéo dài đến nay (for/since), hoặc sự việc vừa mới xảy ra còn kết quả ở hiện tại. Khi câu có mốc thời gian quá khứ xác định (yesterday, last year, in 2023), bắt buộc dùng Quá khứ đơn.",
+      "signalWords": [
+        "HTHT: already, yet, just, ever, never, since + mốc thời gian, for + khoảng thời gian, recently"
+      ],
+      "examples": [
+        {
+          "sentence": "I have lived in Hanoi for two years.",
+          "meaningVi": "Tôi đã sống ở Hà Nội được hai năm (đến nay vẫn đang sống)."
+        },
+        {
+          "sentence": "Have you ever guided a foreign visitor around the Old Quarter?",
+          "meaningVi": "Bạn đã từng dẫn khách nước ngoài đi tham quan Phố cổ bao giờ chưa?"
+        },
+        {
+          "sentence": "She finished her internship two months ago.",
+          "meaningVi": "Cô ấy hoàn thành kỳ thực tập cách đây hai tháng (có 'two months ago' nên dùng QKĐ)."
+        }
+      ],
+      "mistakes": [
+        {
+          "wrong": "I have visited Hue last summer.",
+          "correct": "I visited Hue last summer.",
+          "noteVi": "Không dùng hiện tại hoàn thành cùng mốc thời gian quá khứ đã khép lại như 'last summer'."
+        },
+        {
+          "wrong": "I learn English since 2021.",
+          "correct": "I have learned English since 2021.",
+          "noteVi": "Có 'since + mốc thời gian' phải dùng thì hoàn thành thay vì hiện tại đơn."
+        }
+      ]
+    },
+    {
+      "id": "gram_04",
+      "title": "4. Các dạng diễn đạt Tương lai (will & be going to)",
+      "formula": "S + will + V | S + am/is/are + going to + V",
+      "explanationVi": "Dùng 'will' cho quyết định tức thời ngay lúc nói, lời hứa, đề nghị giúp đỡ hoặc dự đoán theo cảm nghĩ cá nhân. Dùng 'be going to' cho dự định đã có kế hoạch từ trước hoặc dự đoán dựa trên dấu hiệu rõ ràng trước mắt.",
+      "signalWords": [
+        "next week, tomorrow, in the future, I think / I promise / probably"
+      ],
+      "examples": [
+        {
+          "sentence": "Your bag looks heavy. I will help you carry it upstairs.",
+          "meaningVi": "Túi của bạn trông nặng đấy. Mình sẽ giúp bạn xách lên tầng (đề nghị ngay lúc nói)."
+        },
+        {
+          "sentence": "I am going to take the B1 English exam in December.",
+          "meaningVi": "Tôi dự định thi tiếng Anh B1 vào tháng 12 (kế hoạch đã lên từ trước)."
+        }
+      ],
+      "mistakes": [
+        {
+          "wrong": "If it will rain tomorrow, we will stay indoors.",
+          "correct": "If it rains tomorrow, we will stay indoors.",
+          "noteVi": "Trong mệnh đề điều kiện (if) hoặc thời gian (when, before, after) nói về tương lai, động từ chia ở hiện tại đơn."
+        }
+      ]
+    },
+    {
+      "id": "gram_05",
+      "title": "5. Mệnh đề quan hệ (Relative Clauses)",
+      "formula": "N (người) + who/that + V ... | N (vật) + which/that + V ...",
+      "explanationVi": "Mệnh đề quan hệ đứng ngay sau danh từ để bổ sung thông tin. Dùng 'who' (chủ ngữ/tân ngữ chỉ người), 'whom' (tân ngữ chỉ người trang trọng), 'which' (chỉ vật/sự việc), 'that' (thay cho who/which trong mệnh đề xác định), 'whose + N' (chỉ sở hữu), 'where' (nơi chốn = in/at which), 'when' (thời gian). Mệnh đề không xác định (có dấu phẩy, đi với tên riêng hoặc 'this/my') KHÔNG dùng 'that'.",
+      "signalWords": [
+        "who, whom, which, that, whose, where, when"
+      ],
+      "examples": [
+        {
+          "sentence": "The lecturer who taught us last term works in the Water Resources faculty.",
+          "meaningVi": "Giảng viên người mà đã dạy chúng tôi kỳ trước làm việc ở khoa Tài nguyên nước."
+        },
+        {
+          "sentence": "We bought a guidebook which gives walking routes around Hanoi.",
+          "meaningVi": "Chúng tôi đã mua một cuốn sách hướng dẫn giới thiệu các tuyến đi bộ quanh Hà Nội."
+        },
+        {
+          "sentence": "The student whose laptop broke borrowed one from the library.",
+          "meaningVi": "Bạn sinh viên có chiếc máy tính xách tay bị hỏng đã mượn một máy ở thư viện."
+        },
+        {
+          "sentence": "Hoan Kiem Lake, which lies in the centre of Hanoi, is always lively at weekends.",
+          "meaningVi": "Hồ Hoàn Kiếm, nơi nằm ở trung tâm Hà Nội, luôn nhộn nhịp vào cuối tuần (có dấu phẩy nên dùng which, không dùng that)."
+        }
+      ],
+      "mistakes": [
+        {
+          "wrong": "The café where we visited yesterday was very quiet.",
+          "correct": "The café which/that we visited yesterday was very quiet.",
+          "noteVi": "Động từ 'visit' cần tân ngữ trực tiếp (visit the café), không có giới từ nơi chốn nên dùng 'which/that', không dùng 'where'."
+        },
+        {
+          "wrong": "My roommate, that comes from Hai Phong, cooks very well.",
+          "correct": "My roommate, who comes from Hai Phong, cooks very well.",
+          "noteVi": "Sau dấu phẩy trong mệnh đề quan hệ không xác định, tuyệt đối không dùng 'that'."
+        }
+      ]
+    }
+  ]
+}
