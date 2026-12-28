@@ -15,8 +15,11 @@ import 'features/profile/data/repositories/profile_repository.dart';
 import 'features/profile/presentation/providers/profile_provider.dart';
 import 'features/assessment/data/repositories/attempt_repository.dart';
 
+import 'package:intl/date_symbol_data_local.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('vi');
   final supabaseReady = await SupabaseBootstrap.init();
   final auth = AuthProvider(supabaseReady: supabaseReady);
   await auth.initialize();
