@@ -189,8 +189,7 @@ class LearningPathGenerator {
       plan: updatedPlan,
       newScores: updatedScores,
       newDailyMinutes: currentPlan.dailyMinutes,
-      newExamDate:
-          DateTime.tryParse(currentPlan.examDate) ?? DateTime.now(),
+      newExamDate: DateTime.tryParse(currentPlan.examDate) ?? DateTime.now(),
       currentDate: currentDate ?? DateTime.now(),
       availableMaterials: availableMaterials,
       availableExercises: availableExercises,
@@ -226,29 +225,40 @@ class LearningPathGenerator {
     required List<LearningResourceRef> availableMaterials,
     required List<LearningResourceRef> availableExercises,
   }) {
-    final allExistingDays = plan.weeks.expand((w) => w.days).toList();
-    final preservedDays = <DayPlan>[];
-    var splitIndex = 0;
+    // final allExistingDays = plan.weeks.expand((w) => w.days).toList();
+    // final preservedDays = <DayPlan>[];
+    // var splitIndex = 0;
 
     // Bảo toàn toàn bộ tiền tố các ngày đã hoàn thành hoặc có task đã làm.
+    // for (var i = 0; i < allExistingDays.length; i++) {
+    //   final day = allExistingDays[i];
+    //   final hasCompletedTask = day.tasks.any((t) => t.isCompleted);
+    //   if (day.isCompleted || hasCompletedTask) {
+    //     preservedDays.add(day);
+    //     splitIndex = i + 1;
+    //   } else {
+    //     break;
+    //   }
+    // }
+    final allExistingDays = plan.weeks.expand((w) => w.days).toList();
+    var lastCompletedIdx = -1;
+
     for (var i = 0; i < allExistingDays.length; i++) {
       final day = allExistingDays[i];
-      final hasCompletedTask = day.tasks.any((t) => t.isCompleted);
-      if (day.isCompleted || hasCompletedTask) {
-        preservedDays.add(day);
-        splitIndex = i + 1;
-      } else {
-        break;
+      if (day.isCompleted || day.tasks.any((t) => t.isCompleted)) {
+        lastCompletedIdx = i;
       }
     }
 
+    final preservedDays = lastCompletedIdx >= 0
+        ? allExistingDays.sublist(0, lastCompletedIdx + 1)
+        : <DayPlan>[];
+    final splitIndex = preservedDays.length;
+
     final futureStart = preservedDays.isNotEmpty
-        ? _dateOnly(
-            DateTime.tryParse(preservedDays.last.date) ?? currentDate,
-          ).add(const Duration(days: 1))
-        : _dateOnly(
-            DateTime.tryParse(plan.startDate) ?? currentDate,
-          );
+        ? _dateOnly(DateTime.tryParse(preservedDays.last.date) ?? currentDate)
+              .add(const Duration(days: 1))
+        : _dateOnly(DateTime.tryParse(plan.startDate) ?? currentDate);
 
     final regenerated = generate(
       LearningPathInput(
@@ -489,10 +499,10 @@ class LearningPathGenerator {
               ? 'Rà soát lỗi sai & mẹo thi B1'
               : extraMat.title,
           skill: extraSkill,
-          targetModule:
-              phase == LearningPhase.review ? TargetModule.m3 : TargetModule.m2,
-          targetResourceId:
-              phase == LearningPhase.review ? ex.id : extraMat.id,
+          targetModule: phase == LearningPhase.review
+              ? TargetModule.m3
+              : TargetModule.m2,
+          targetResourceId: phase == LearningPhase.review ? ex.id : extraMat.id,
           estimatedMinutes: 10,
         ),
       ];
@@ -550,8 +560,9 @@ class LearningPathGenerator {
       return matched[seed % matched.length];
     }
     if (fallbackSkill != null) {
-      final fallbackMatched =
-          pool.where((item) => item.skill == fallbackSkill).toList();
+      final fallbackMatched = pool
+          .where((item) => item.skill == fallbackSkill)
+          .toList();
       if (fallbackMatched.isNotEmpty) {
         return fallbackMatched[seed % fallbackMatched.length];
       }

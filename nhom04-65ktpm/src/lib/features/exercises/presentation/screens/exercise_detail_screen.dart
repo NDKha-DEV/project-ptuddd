@@ -17,6 +17,8 @@ import '../providers/exercises_provider.dart';
 import '../widgets/audio_player_bar.dart';
 import '../widgets/productive_task_view.dart';
 import '../widgets/question_card.dart';
+import '../../../learning_path/data/models/skill_scores.dart';
+import '../../../learning_path/presentation/providers/learning_path_provider.dart';
 
 /// M3 - Làm bài. M4 mở màn này qua `AppRoutes.exerciseDetail(id)`.
 class ExerciseDetailScreen extends StatefulWidget {
@@ -93,6 +95,21 @@ class _ExerciseRunnerState extends State<_ExerciseRunner> {
       _saved = true;
       try {
         await context.read<AttemptHistoryProvider>().add(attempt);
+        if (mounted) {
+          final pathProvider = context.read<LearningPathProvider>();
+          for (final result in attempt.skillResults) {
+            final skill = switch (result.skill) {
+              ExamSkill.listening => SkillType.listening,
+              ExamSkill.reading => SkillType.reading,
+              ExamSkill.writing => SkillType.writing,
+              ExamSkill.speaking => SkillType.speaking,
+            };
+            await pathProvider.applyExerciseAttempt(
+              skill: skill,
+              scorePercent: result.scorePercent,
+            );
+          }
+        }
       } catch (_) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(

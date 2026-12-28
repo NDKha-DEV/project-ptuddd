@@ -10,21 +10,28 @@ import '../models/english_tour_model.dart';
 import '../models/learning_path_model.dart';
 import '../models/skill_scores.dart';
 
-/// Kho lưu trữ dữ liệu cho M4.
-/// Hiện tại lưu/đọc cục bộ qua `SharedPreferences` và dữ liệu mẫu, đồng thời
-/// giữ sẵn `supabaseReady` / `supabaseClient` chờ M1-11 chốt schema bảng Postgres.
+/// Lỗi xung đột phiên bản khi hai thiết bị cùng cập nhật `learning_states`.
+class LearningStateConflictException implements Exception {
+  const LearningStateConflictException();
+
+  @override
+  String toString() =>
+      'Lộ trình vừa được cập nhật từ thiết bị khác. Đã tải lại bản mới nhất.';
+}
+
+/// Kho lưu trữ dữ liệu cho M4 (đồng bộ Supabase `learning_states` + cache local).
 class LearningPathRepository {
-  LearningPathRepository({
-    this.supabaseReady = false,
-    this._supabaseClient,
-  });
+  LearningPathRepository({this.supabaseReady = false, this._supabaseClient});
 
   static const String defaultLocalUid = 'local';
+  static const String _table = 'learning_states';
 
   final bool supabaseReady;
   final SupabaseClient? _supabaseClient;
 
-  /// Trả về `SupabaseClient` khi nền tảng Supabase đã khởi tạo (phục vụ tích hợp M1-11).
+  /// Theo dõi `version` hiện tại của từng `uid` để phát hiện xung đột ghi đè.
+  final Map<String, int> _versions = {};
+
   SupabaseClient? get supabaseClient {
     if (_supabaseClient != null) return _supabaseClient;
     if (!supabaseReady) return null;
@@ -35,7 +42,6 @@ class LearningPathRepository {
     }
   }
 
-  /// Kiểm tra điều kiện sẵn sàng đồng bộ lên Supabase Postgres cho `uid` thực.
   bool canSyncRemote(String uid) {
     final normalized = _normalizeUid(uid);
     return normalized != defaultLocalUid && supabaseClient != null;
@@ -51,12 +57,112 @@ class LearningPathRepository {
   String _assessmentKey(String uid) => 'm4_assessment_${_normalizeUid(uid)}';
   String _savedToursKey(String uid) => 'm4_saved_tours_${_normalizeUid(uid)}';
 
-  /// Tải lộ trình đang hoạt động của sinh viên từ bộ nhớ cục bộ.
+  Future _fetchRemoteRow(String uid) async {
+    final normalized = _normalizeUid(uid);
+    final row = await supabaseClient!
+        .from(_table)
+        .select('plan, assessment, saved_tour_ids, version')
+        .eq('user_id', normalized)
+        .maybeSingle();
+
+    if (row == null) {
+      _versions.remove(normalized);
+      return null;
+    }
+
+    final version = (row['version'] as num?)?.toInt() ?? 1;
+    _versions[normalized] = version;
+    return row;
+  }
+
+  Future<void> _saveRemoteState(
+    String uid, {
+    required bool updatePlan,
+    LearningPath? plan,
+    required bool updateAssessment,
+    InitialAssessmentResult? assessment,
+    required bool updateSavedTours,
+    List<String>? savedTourIds,
+  }) async {
+    final normalized = _normalizeUid(uid);
+    final client = supabaseClient!;
+
+    if (!_versions.containsKey(normalized)) {
+      await _fetchRemoteRow(normalized);
+    }
+
+    final currentVersion = _versions[normalized];
+    final payload = <String, dynamic>{
+      if (updatePlan) 'plan': plan?.toJson(),
+      if (updateAssessment) 'assessment': assessment?.toJson(),
+      if (updateSavedTours) 'saved_tour_ids': savedTourIds ?? const <String>[],
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    };
+
+    if (currentVersion == null) {
+      try {
+        final inserted = await client
+            .from(_table)
+            .insert({
+              'user_id': normalized,
+              'plan': updatePlan ? plan?.toJson() : null,
+              'assessment': updateAssessment ? assessment?.toJson() : null,
+              'saved_tour_ids': updateSavedTours
+                  ? (savedTourIds ?? const <String>[])
+                  : const <String>[],
+              'version': 1,
+              'updated_at': DateTime.now().toUtc().toIso8601String(),
+            })
+            .select('version')
+            .single();
+        _versions[normalized] = (inserted['version'] as num?)?.toInt() ?? 1;
+        return;
+      } on PostgrestException catch (e) {
+        if (e.code == '23505') {
+          throw const LearningStateConflictException();
+        }
+        rethrow;
+      }
+    }
+
+    final nextVersion = currentVersion + 1;
+    payload['version'] = nextVersion;
+
+    final updated = await client
+        .from(_table)
+        .update(payload)
+        .eq('user_id', normalized)
+        .eq('version', currentVersion)
+        .select('version')
+        .maybeSingle();
+
+    if (updated == null) {
+      throw const LearningStateConflictException();
+    }
+    _versions[normalized] =
+        (updated['version'] as num?)?.toInt() ?? nextVersion;
+  }
+
+  /// Tải lộ trình đang hoạt động.
   Future<LearningPath?> loadActivePlan(
     String uid, {
     String planId = 'active_plan',
   }) async {
     final prefs = await SharedPreferences.getInstance();
+    if (canSyncRemote(uid)) {
+      final row = await _fetchRemoteRow(uid);
+      final planJson = row?['plan'];
+      if (planJson == null) {
+        await prefs.remove(_planKey(uid, planId));
+        return null;
+      }
+      final plan = LearningPath.fromJson(
+        Map<String, dynamic>.from(planJson as Map),
+      );
+      await prefs.setString(_planKey(uid, planId), jsonEncode(plan.toJson()));
+      return plan;
+    }
+
     final raw = prefs.getString(_planKey(uid, planId));
     if (raw == null || raw.isEmpty) return null;
     return LearningPath.fromJson(
@@ -64,10 +170,23 @@ class LearningPathRepository {
     );
   }
 
-  /// Lưu lộ trình vào bộ nhớ cục bộ theo `uid` của phiên đăng nhập.
+  /// Lưu lộ trình.
   Future<void> saveActivePlan(String uid, LearningPath plan) async {
+    if (canSyncRemote(uid)) {
+      await _saveRemoteState(
+        uid,
+        updatePlan: true,
+        plan: plan,
+        updateAssessment: false,
+        updateSavedTours: true,
+        savedTourIds: plan.savedTourIds,
+      );
+    }
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_planKey(uid, plan.planId), jsonEncode(plan.toJson()));
+    await prefs.setString(
+      _planKey(uid, plan.planId),
+      jsonEncode(plan.toJson()),
+    );
   }
 
   /// Xóa lộ trình hiện tại để người dùng khảo sát lại từ đầu.
@@ -75,21 +194,56 @@ class LearningPathRepository {
     String uid, {
     String planId = 'active_plan',
   }) async {
+    if (canSyncRemote(uid)) {
+      await _saveRemoteState(
+        uid,
+        updatePlan: true,
+        plan: null,
+        updateAssessment: false,
+        updateSavedTours: false,
+      );
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_planKey(uid, planId));
   }
 
-  /// Lưu và tải kết quả khảo sát đầu vào gần nhất.
+  /// Lưu kết quả khảo sát đầu vào gần nhất.
   Future<void> saveAssessment(
     String uid,
     InitialAssessmentResult result,
   ) async {
+    if (canSyncRemote(uid)) {
+      await _saveRemoteState(
+        uid,
+        updatePlan: false,
+        updateAssessment: true,
+        assessment: result,
+        updateSavedTours: false,
+      );
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_assessmentKey(uid), jsonEncode(result.toJson()));
   }
 
   Future<InitialAssessmentResult?> loadLatestAssessment(String uid) async {
     final prefs = await SharedPreferences.getInstance();
+    if (canSyncRemote(uid)) {
+      final row = await _fetchRemoteRow(uid);
+      final assessmentJson = row?['assessment'];
+      if (assessmentJson == null) {
+        await prefs.remove(_assessmentKey(uid));
+        return null;
+      }
+      final assessment = InitialAssessmentResult.fromJson(
+        Map<String, dynamic>.from(assessmentJson as Map),
+      );
+      await prefs.setString(
+        _assessmentKey(uid),
+        jsonEncode(assessment.toJson()),
+      );
+      return assessment;
+    }
+
     final raw = prefs.getString(_assessmentKey(uid));
     if (raw == null || raw.isEmpty) return null;
     return InitialAssessmentResult.fromJson(
@@ -97,17 +251,14 @@ class LearningPathRepository {
     );
   }
 
-  /// Lấy danh sách học liệu M2 mẫu phục vụ gắn link nhiệm vụ (chờ schema M2/M1-11).
   Future<List<LearningResourceRef>> fetchAvailableMaterials() async {
     return _sampleMaterials;
   }
 
-  /// Lấy danh sách bài tập M3 mẫu phục vụ gắn link nhiệm vụ (chờ tích hợp M3/M1-11).
   Future<List<LearningResourceRef>> fetchAvailableExercises() async {
     return _sampleExercises;
   }
 
-  /// Lấy danh sách tour dẫn tiếng Anh / CLB giao lưu tại Hà Nội.
   Future<List<EnglishTour>> fetchEnglishTours() async {
     return _sampleTours;
   }
@@ -115,30 +266,52 @@ class LearningPathRepository {
   /// Lấy danh sách ID tour đã lưu quan tâm.
   Future<List<String>> loadSavedTourIds(String uid) async {
     final prefs = await SharedPreferences.getInstance();
+    if (canSyncRemote(uid)) {
+      final row = await _fetchRemoteRow(uid);
+      final rawIds = row?['saved_tour_ids'];
+      final ids = rawIds is List
+          ? rawIds.map((e) => e.toString()).toList()
+          : const <String>[];
+      await prefs.setStringList(_savedToursKey(uid), ids);
+      return ids;
+    }
     return prefs.getStringList(_savedToursKey(uid)) ?? const [];
   }
 
   /// Thêm hoặc bỏ lưu quan tâm một tour tiếng Anh.
   Future<List<String>> toggleSavedTour(String uid, String tourId) async {
     final prefs = await SharedPreferences.getInstance();
-    final current = List<String>.from(
-      prefs.getStringList(_savedToursKey(uid)) ?? const [],
-    );
+    final current = List<String>.from(await loadSavedTourIds(uid));
     if (current.contains(tourId)) {
       current.remove(tourId);
     } else {
       current.add(tourId);
     }
-    await prefs.setStringList(_savedToursKey(uid), current);
 
     final activePlan = await loadActivePlan(uid);
-    if (activePlan != null) {
-      await saveActivePlan(uid, activePlan.copyWith(savedTourIds: current));
+    final updatedPlan = activePlan?.copyWith(savedTourIds: current);
+
+    if (canSyncRemote(uid)) {
+      await _saveRemoteState(
+        uid,
+        updatePlan: updatedPlan != null,
+        plan: updatedPlan,
+        updateAssessment: false,
+        updateSavedTours: true,
+        savedTourIds: current,
+      );
+    }
+
+    await prefs.setStringList(_savedToursKey(uid), current);
+    if (updatedPlan != null) {
+      await prefs.setString(
+        _planKey(uid, updatedPlan.planId),
+        jsonEncode(updatedPlan.toJson()),
+      );
     }
     return current;
   }
 
-  /// Bộ 10 câu kiểm tra nhanh năng lực nền tảng B1 (Mini Diagnostic).
   List<MiniDiagnosticQuestion> getMiniDiagnosticQuestions() =>
       _miniDiagnosticQuestions;
 
@@ -258,7 +431,8 @@ class LearningPathRepository {
     MiniDiagnosticQuestion(
       id: 'q1',
       skill: SkillType.reading,
-      prompt: 'Choose the best word: "She ____ to the library every afternoon."',
+      prompt:
+          'Choose the best word: "She ____ to the library every afternoon."',
       options: ['go', 'goes', 'going', 'gone'],
       correctIndex: 1,
     ),
@@ -284,8 +458,7 @@ class LearningPathRepository {
     MiniDiagnosticQuestion(
       id: 'q4',
       skill: SkillType.listening,
-      prompt:
-          'Audio script: "Could you turn down the volume? I am studying." The speaker wants:',
+      prompt: 'Audio script: "Could you turn down the volume? I am studying." The speaker wants:',
       options: [
         'louder music',
         'quieter sound',
@@ -297,16 +470,14 @@ class LearningPathRepository {
     MiniDiagnosticQuestion(
       id: 'q5',
       skill: SkillType.listening,
-      prompt:
-          'Audio script: "The train to Hai Phong departs from Platform 3 at 8:15." When does it leave?',
+      prompt: 'Audio script: "The train to Hai Phong departs from Platform 3 at 8:15." When does it leave?',
       options: ['7:45', '8:00', '8:15', '8:30'],
       correctIndex: 2,
     ),
     MiniDiagnosticQuestion(
       id: 'q6',
       skill: SkillType.listening,
-      prompt:
-          'Audio script: "I forgot my umbrella, so I got wet on the way to class." Why did he get wet?',
+      prompt: 'Audio script: "I forgot my umbrella, so I got wet on the way to class." Why did he get wet?',
       options: [
         'He lost his bag.',
         'It rained and he had no umbrella.',
@@ -337,7 +508,8 @@ class LearningPathRepository {
     MiniDiagnosticQuestion(
       id: 'q9',
       skill: SkillType.speaking,
-      prompt: 'In B1 Speaking Part 1, how should you answer "Where do you live?"',
+      prompt:
+          'In B1 Speaking Part 1, how should you answer "Where do you live?"',
       options: [
         'Just say "Hanoi."',
         'Give a 2–3 sentence answer with a reason or detail.',

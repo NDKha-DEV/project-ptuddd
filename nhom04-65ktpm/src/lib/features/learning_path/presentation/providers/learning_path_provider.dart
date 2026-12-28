@@ -96,7 +96,8 @@ class LearningPathProvider extends ChangeNotifier {
   }) {
     int scoreForSkill(SkillType skill) {
       final level = (confidenceLevels[skill] ?? 3).clamp(1, 5);
-      final confidenceScore = level * 15 + 10; // 1->25, 2->40, 3->55, 4->70, 5->85
+      final confidenceScore =
+          level * 15 + 10; // 1->25, 2->40, 3->55, 4->70, 5->85
       if (skipMiniQuiz) return confidenceScore;
 
       final skillQuestions = questions.where((q) => q.skill == skill).toList();
@@ -265,6 +266,9 @@ class LearningPathProvider extends ChangeNotifier {
       _selectedWeekNumber = _resolveInitialWeek(generated);
       _hasLoadedForCurrentUid = true;
       return generated;
+    } on LearningStateConflictException catch (e) {
+      await loadInitialData();
+      _errorMessage = e.toString();
     } catch (e) {
       _errorMessage = 'Không thể tạo lộ trình: $e';
       return null;
@@ -369,6 +373,9 @@ class LearningPathProvider extends ChangeNotifier {
       );
       await _repository.saveActivePlan(_uid, updatedPlan);
       _activePlan = updatedPlan;
+    } on LearningStateConflictException catch (e) {
+      await loadInitialData();
+      _errorMessage = e.toString();
     } catch (e) {
       _errorMessage = 'Không thể cập nhật lộ trình từ kết quả bài tập: $e';
     } finally {
@@ -401,6 +408,9 @@ class LearningPathProvider extends ChangeNotifier {
       await _repository.saveActivePlan(_uid, updatedPlan);
       _activePlan = updatedPlan;
       _selectedWeekNumber = _resolveInitialWeek(updatedPlan);
+    } on LearningStateConflictException catch (e) {
+      await loadInitialData();
+      _errorMessage = e.toString();
     } catch (e) {
       _errorMessage = 'Không thể điều chỉnh lộ trình: $e';
     } finally {
@@ -419,6 +429,9 @@ class LearningPathProvider extends ChangeNotifier {
       await _repository.clearActivePlan(_uid);
       _activePlan = null;
       _selectedWeekNumber = 1;
+    } on LearningStateConflictException catch (e) {
+      await loadInitialData();
+      _errorMessage = e.toString();
     } catch (e) {
       _errorMessage = 'Không thể đặt lại lộ trình: $e';
     } finally {
@@ -436,6 +449,9 @@ class LearningPathProvider extends ChangeNotifier {
         _activePlan = _activePlan!.copyWith(savedTourIds: updatedIds);
       }
       notifyListeners();
+    } on LearningStateConflictException catch (e) {
+      await loadInitialData();
+      _errorMessage = e.toString();
     } catch (e) {
       _errorMessage = 'Không thể cập nhật tour đã lưu: $e';
       notifyListeners();
